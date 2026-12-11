@@ -59,8 +59,6 @@ ALERTAR_EMPATE = True    # True = tambien alerta si el dinero va al empate
 ALERTA_CASH_ACTIVA = True
 ALERTA_CASH_PCT = 60            # % minimo del ALL Cash
 ALERTA_CASH_VENTANA_MIN = 20    # minutos antes del inicio (sube este numero para recibirla antes)
-ALERTA_CASH_REALERTA = 10       # vuelve a alertar si el % sube N puntos mas
-ALERTA_CASH_MAX = 10            # maximo de alertas de este tipo por captura
 
 # Resumen diario: una vez al dia, a HORA_RESUMEN (hora de Bogota), envia en un solo mensaje
 # los partidos del DIA SIGUIENTE que cumplen el consenso o tienen ALL Cash >= ALERTA_CASH_PCT.
@@ -71,10 +69,11 @@ RESUMEN_ESTADO = os.path.join(ESTADO_DIR, "resumen_enviado.json")
 RESUMEN_VENTANA_MIN = int(os.getenv("RESUMEN_VENTANA_MIN", "0"))   # 0 = sin limite; en Actions: 12
 MIN_SCORE = 0            # puntaje minimo (0-100). 0 = alerta todo consenso y el puntaje solo ordena/informa
 CUOTA_MIN = 1.30         # no alertar cuotas mas comprimidas
-MAX_ALERTAS = 10         # maximo por captura (varios partidos comparten hora)
+MAX_ALERTAS = 20         # maximo de mensajes por captura (varios partidos comparten hora)
 VENTANA_MIN = 20         # alerta solo cuando faltan entre 0 y N minutos para el inicio
                          # (mantener VENTANA_MIN > INTERVALO/60 para no perder partidos)
-REALERTA_SUBE = 15       # volver a alertar si el puntaje sube >= N puntos
+PROB_ALTA = 65           # probabilidad implicita (%) desde la que es ALTA
+PROB_MEDIA = 45          # desde aqui es MEDIA; por debajo, BAJA
 DIV_TOTALES = 20         # divergencia minima (pts) dinero vs publico en Over/Under
 
 # Telegram: pega aqui tu token (BotFather) y el id del chat.
@@ -258,7 +257,7 @@ def filas(html, ahora_utc, ahora_e):
 
 def enriquecer(rows):
     """Hacia donde va el dinero. Se calcula con las 3 filas del partido juntas
-    (1 = local, 2 = visitante, 3 = empate), por eso va despues de parsear."""
+    (1 = visitante, 2 = local, 3 = empate), por eso va despues de parsear."""
     por_juego = {}
     for r in rows:
         por_juego.setdefault(r["game_id"], {})[r["team_idx"]] = r
@@ -346,32 +345,68 @@ def fmt(x, nd=0):
     return "-" if x == "" or x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
 
 
-def mensaje(r, s, emp):
-    nivel = "🔥" if s >= 75 else "⚡" if s >= 65 else "⚽"
+def probabilidad(cuota):
+    """Probabilidad implicita en la cuota actual (100 / cuota). Incluye el margen de la casa."""
+    c = a_float(cuota)
+    if not c or c <= 1:
+        return "⚪ <b>sin dato</b>"
+    p = 100 / c
+    nivel = "🟢 <b>ALTA</b>" if p >= PROB_ALTA else "🟡 <b>MEDIA</b>" if p >= PROB_MEDIA else "🔴 <b>BAJA</b>"
+    return f"{nivel} ({p:.0f}%)"
+
+
+def mensaje(r, emp):
+    """Formato unico de alerta. En Zcode team1 es el VISITANTE y team2 el LOCAL."""
+    es_dinero = r["cash_all_pct"] != "" and r["cash_all_pct"] >= ALERTA_CASH_PCT
+    titulo = "💰 <b>ALERTA DE DINERO" if es_dinero else "⚽ <b>ALERTA DE CONSENSO"
+    local = _html.escape(r["team2"] or "")
+    visita = _html.escape(r["team1"] or "")
+    if r["team_idx"] == "3":
+        lado = "⚪ Empate"
+    else:
+        lado = (f"{_html.escape(r['equipo_fila'])} "
+                f"{'(local)' if r['team_idx'] == '2' else '(visita)'}")
+
+    drop = a_float(r["drop_OP"])
+    if drop is None:
+        mov = ""
+    elif drop > 0:
+        mov = f" · 📉 cuota bajó {drop:g}%"
+    elif drop < 0:
+        mov = f" · 📈 cuota subió {abs(drop):g}%"
+    else:
+        mov = " · ➖ cuota sin cambio"
+
     lineas = [
-        f"{nivel} <b>{_html.escape(r['team1'])} vs {_html.escape(r['team2'])}</b>",
-        f"{_html.escape(r['liga'] or '')} · {hora_bogota(r['gdate_edt'])} Bogotá "
-        f"(<b>empieza en {fmt(r['min_para'])} min</b>)",
-        f"Lado: <b>{_html.escape(r['equipo_fila'])}</b> @ {r['ml_cur']} "
-        f"(apertura {r['ml_open']}, -{r['drop_OP']}%)",
-        f"Cash Ratio: <b>{fmt(r['cash_ratio'], 2)}</b> · Público {fmt(r['tickets_all'])}% "
-        f"vs Dinero {fmt(r['cash_all_pct'])}% (dif {fmt(r['div_ml'])} pts)",
-        f"Dinero: {fmt(r['cash_all_amt'])} ({fmt(r['cash_all_pct'])}% del total, "
-        f"{'es el lado con más dinero' if r['es_lado_dinero'] else 'NO es el lado con más dinero'})"
-        + (f" · ventaja vs rival: {r['dif_cash_lado']:+,.0f}" if r["dif_cash_lado"] != "" else ""),
-        f"Empate: {fmt(emp)}% del cash · Vegas Trap: {'sí' if r['vegas_trap'] else 'no'}"]
+        f"{titulo} · {fmt(r['cash_all_pct'])}% del ALL Cash</b>",
+        "",
+        f"🏠 <b>{local}</b> (local)",
+        f"✈️ <b>{visita}</b> (visita)",
+        f"🏆 {_html.escape(r['liga'] or '')}",
+        f"🕘 {hora_bogota(r['gdate_edt'])} Bogotá · ⏳ <b>empieza en {fmt(r['min_para'])} min</b>",
+        "",
+        f"🎯 <b>Lado:</b> {lado} @ <b>{r['ml_cur']}</b>",
+        f"📊 <b>Probabilidad:</b> {probabilidad(r['ml_cur'])}",
+        f"🔁 <b>Apertura:</b> {r['ml_open']}{mov}",
+        f"💵 <b>Dinero:</b> {fmt(r['cash_all_amt'])}",
+        f"👥 <b>Público:</b> {fmt(r['tickets_all'])}%",
+        f"⚖️ <b>Cash Ratio:</b> {fmt(r['cash_ratio'], 2)}"]
+    if r["dif_cash_lado"] != "":
+        lineas.append(f"💪 <b>Ventaja de cash vs rival:</b> {r['dif_cash_lado']:+,.0f}")
+    if r["team_idx"] in ("1", "2"):
+        lineas.append(f"🤝 <b>Empate:</b> {'sin dato' if emp == '' else fmt(emp) + '% del cash'}")
     d = r["div_over"]
     if d != "" and abs(d) >= DIV_TOTALES:
-        lado = "Over" if d > 0 else "Under"
-        lineas.append(f"Totales: dinero Over {fmt(r['cash_over'])}% vs público Over "
-                      f"{fmt(r['pub_over'])}% → dinero en <b>{lado}</b>")
-    if r["lr_signals"]:
-        lineas.append(f"Señales LR: {_html.escape(r['lr_signals'][:120])}")
-    lineas.append(f"Puntaje: <b>{s}/100</b>")
+        lineas.append(f"🥅 <b>Totales:</b> dinero Over {fmt(r['cash_over'])}% vs público Over "
+                      f"{fmt(r['pub_over'])}% → dinero en <b>{'Over' if d > 0 else 'Under'}</b>")
+    lineas.append(f"🪤 <b>Vegas Trap:</b> {'🟠 sí' if r['vegas_trap'] else '🟢 no'}")
+    if r["consenso"] == 1:
+        lineas.append(f"✅ <b>Consenso:</b> sí · puntaje {r['puntaje']}/100")
     return "\n".join(lineas)
 
 
 def alertar(rows):
+    """Un solo mensaje por partido: entra por consenso o por ALL Cash >= ALERTA_CASH_PCT."""
     try:
         vistas = json.load(open(ENVIADAS))
         if isinstance(vistas, list):              # formato antiguo
@@ -383,87 +418,28 @@ def alertar(rows):
     for r in rows:
         por_juego.setdefault(r["game_id"], {})[r["team_idx"]] = r
 
-    lados = ("1", "2", "3") if ALERTAR_EMPATE else ("1", "2")
-    candidatas = []
+    elegidas = {}                                  # game_id -> fila a alertar
     for r in rows:
-        if r["team_idx"] not in lados or r["consenso"] != 1 or r["prepartido"] != 1:
+        if r["team_idx"] not in ("1", "2", "3") or r["prepartido"] != 1 or r["min_para"] == "":
             continue
-        # Solo en los minutos previos al partido
-        if r["min_para"] == "" or not (0 < r["min_para"] <= VENTANA_MIN):
+        m, pct = r["min_para"], r["cash_all_pct"]
+        por_consenso = (r["consenso"] == 1 and 0 < m <= VENTANA_MIN
+                        and (r["team_idx"] != "3" or ALERTAR_EMPATE)
+                        and (a_float(r["ml_cur"]) or 0) >= CUOTA_MIN
+                        and r["puntaje"] >= MIN_SCORE)
+        por_dinero = (ALERTA_CASH_ACTIVA and pct != "" and pct >= ALERTA_CASH_PCT
+                      and 0 < m <= ALERTA_CASH_VENTANA_MIN)
+        if not (por_consenso or por_dinero) or f'{r["game_id"]}-msg' in vistas:
             continue
-        if (a_float(r["ml_cur"]) or 0) < CUOTA_MIN:
-            continue
-        s = r["puntaje"]
-        if s < MIN_SCORE:
-            continue
-        clave = f'{r["game_id"]}-{r["team_idx"]}'
-        if clave in vistas and s < vistas[clave] + REALERTA_SUBE:
-            continue
-        candidatas.append((s, clave, r))
+        previa = elegidas.get(r["game_id"])
+        if previa is None or (a_float(pct) or 0) > (a_float(previa["cash_all_pct"]) or 0):
+            elegidas[r["game_id"]] = r
 
-    candidatas.sort(key=lambda x: -x[0])
-    for s, clave, r in candidatas[:MAX_ALERTAS]:
+    orden = sorted(elegidas.values(), key=lambda r: -(a_float(r["cash_all_pct"]) or 0))
+    for r in orden[:MAX_ALERTAS]:
         emp = por_juego[r["game_id"]].get("3", {}).get("cash_all_pct", "")
-        if enviar_telegram(mensaje(r, s, emp)):
-            vistas[clave] = s
-        time.sleep(0.6)
-    json.dump(vistas, open(ENVIADAS, "w"))
-
-
-def mensaje_dinero(r, emp):
-    drop = a_float(r["drop_OP"])
-    mov = "" if drop is None else (f" · cuota {'bajó' if drop > 0 else 'subió'} {abs(drop):g}%"
-                                   if drop != 0 else " · cuota sin cambio")
-    lineas = [
-        f"💰 <b>ALERTA DE DINERO · {fmt(r['cash_all_pct'])}% del ALL Cash</b>",
-        f"<b>{_html.escape(r['team1'])} vs {_html.escape(r['team2'])}</b>",
-        f"{_html.escape(r['liga'] or '')} · {hora_bogota(r['gdate_edt'])} Bogotá "
-        f"(<b>empieza en {fmt(r['min_para'])} min</b>)",
-        f"Lado: <b>{_html.escape(r['equipo_fila'])}</b> @ {r['ml_cur']} "
-        f"(apertura {r['ml_open']}{mov})",
-        f"Dinero: {fmt(r['cash_all_amt'])} · Público: {fmt(r['tickets_all'])}% · "
-        f"Cash Ratio: {fmt(r['cash_ratio'], 2)}"]
-    if r["dif_cash_lado"] != "":
-        lineas.append(f"Ventaja de cash vs rival: {r['dif_cash_lado']:+,.0f}")
-    if r["team_idx"] in ("1", "2"):
-        lineas.append(f"Empate: {fmt(emp)}% del cash")
-    lineas.append(f"Vegas Trap: {'sí' if r['vegas_trap'] else 'no'}")
-    return "\n".join(lineas)
-
-
-def alertar_dinero(rows):
-    """Alerta independiente: un lado con >= ALERTA_CASH_PCT del ALL Cash."""
-    if not ALERTA_CASH_ACTIVA:
-        return
-    try:
-        vistas = json.load(open(ENVIADAS))
-        if isinstance(vistas, list):
-            vistas = {k: 100 for k in vistas}
-    except Exception:
-        vistas = {}
-
-    por_juego = {}
-    for r in rows:
-        por_juego.setdefault(r["game_id"], {})[r["team_idx"]] = r
-
-    cand = []
-    for r in rows:
-        pct = r["cash_all_pct"]
-        if r["team_idx"] not in ("1", "2", "3") or pct == "" or pct < ALERTA_CASH_PCT:
-            continue
-        if r["prepartido"] != 1 or r["min_para"] == "" \
-                or not (0 < r["min_para"] <= ALERTA_CASH_VENTANA_MIN):
-            continue
-        clave = f'{r["game_id"]}-{r["team_idx"]}-cash'
-        if clave in vistas and pct < vistas[clave] + ALERTA_CASH_REALERTA:
-            continue
-        cand.append((pct, clave, r))
-
-    cand.sort(key=lambda x: -x[0])
-    for pct, clave, r in cand[:ALERTA_CASH_MAX]:
-        emp = por_juego[r["game_id"]].get("3", {}).get("cash_all_pct", "")
-        if enviar_telegram(mensaje_dinero(r, emp)):
-            vistas[clave] = pct
+        if enviar_telegram(mensaje(r, emp)):
+            vistas[f'{r["game_id"]}-msg'] = 1
         time.sleep(0.6)
     json.dump(vistas, open(ENVIADAS, "w"))
 
@@ -500,7 +476,7 @@ def linea_resumen(r, marca=""):
     mov = "" if not drop else f" · {'↓' if drop > 0 else '↑'}{abs(drop):g}%"
     return (f"{r['_ko_bog'].strftime('%H:%M')} {marca}<b>{_html.escape(r['equipo_fila'])}</b> "
             f"@{r['ml_cur']}{mov} · cash {fmt(r['cash_all_pct'])}% · R {fmt(r['cash_ratio'], 2)}\n"
-            f"    {_html.escape(r['team1'])} vs {_html.escape(r['team2'])} · "
+            f"    {_html.escape(r['team2'])} vs {_html.escape(r['team1'])} · "
             f"{_html.escape((r['liga'] or '')[:30])}")
 
 
@@ -623,10 +599,6 @@ def capturar():
         alertar(rows)
     except Exception as e:
         print("error en alertas:", e)
-    try:
-        alertar_dinero(rows)
-    except Exception as e:
-        print("error en alerta de dinero:", e)
 
     cons = [r for r in rows if r["consenso"] == 1 and r["prepartido"] == 1]
     dinero = [r for r in rows if r["prepartido"] == 1 and r["cash_all_pct"] != ""
@@ -655,7 +627,7 @@ def resumen_consenso(cons):
             estado = "descartado: empate desactivado"
         else:
             estado = "EN VENTANA: se alerta en esta captura"
-        print(f"   - {r['liga']} | {r['team1']} vs {r['team2']} | lado: {r['equipo_fila']} "
+        print(f"   - {r['liga']} | {r['team2']} vs {r['team1']} | lado: {r['equipo_fila']} "
               f"@ {r['ml_cur']} | empieza en {m} min | puntaje {r['puntaje']} | {estado}")
 
 
