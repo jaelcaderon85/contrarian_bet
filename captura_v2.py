@@ -72,8 +72,6 @@ CUOTA_MIN = 1.30         # no alertar cuotas mas comprimidas
 MAX_ALERTAS = 20         # maximo de mensajes por captura (varios partidos comparten hora)
 VENTANA_MIN = 20         # alerta solo cuando faltan entre 0 y N minutos para el inicio
                          # (mantener VENTANA_MIN > INTERVALO/60 para no perder partidos)
-PROB_ALTA = 65           # probabilidad implicita (%) desde la que es ALTA
-PROB_MEDIA = 45          # desde aqui es MEDIA; por debajo, BAJA
 DIV_TOTALES = 20         # divergencia minima (pts) dinero vs publico en Over/Under
 
 # Telegram: pega aqui tu token (BotFather) y el id del chat.
@@ -345,14 +343,23 @@ def fmt(x, nd=0):
     return "-" if x == "" or x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
 
 
-def probabilidad(cuota):
-    """Probabilidad implicita en la cuota actual (100 / cuota). Incluye el margen de la casa."""
+def senal_zcode(r):
+    """Fuerza de la senal (0-6) del lado alertado. NO es una probabilidad de ganar;
+    los pesos no estan validados con resultados."""
+    pct = a_float(r["cash_all_pct"]) or 0
+    p = 2 if pct >= 75 else 1 if pct >= 60 else 0
+    p += (a_float(r["tickets_all"]) or 0) >= 60      # publico
+    p += (a_float(r["cash_ratio"]) or 0) >= 2        # cash ratio
+    p += (a_float(r["drop_OP"]) or 0) > 0            # la cuota bajo desde la apertura
+    p += not r["vegas_trap"]
+    nivel = "🟢 <b>ALTA</b>" if p >= 5 else "🟡 <b>MEDIA</b>" if p >= 3 else "🔴 <b>BAJA</b>"
+    return f"{nivel} ({p}/6)"
+
+
+def prob_cuota(cuota):
+    """Probabilidad implicita en la cuota actual (incluye el margen de la casa)."""
     c = a_float(cuota)
-    if not c or c <= 1:
-        return "⚪ <b>sin dato</b>"
-    p = 100 / c
-    nivel = "🟢 <b>ALTA</b>" if p >= PROB_ALTA else "🟡 <b>MEDIA</b>" if p >= PROB_MEDIA else "🔴 <b>BAJA</b>"
-    return f"{nivel} ({p:.0f}%)"
+    return f"{100 / c:.0f}%" if c and c > 1 else "sin dato"
 
 
 def mensaje(r, emp):
@@ -386,7 +393,8 @@ def mensaje(r, emp):
         f"🕘 {hora_bogota(r['gdate_edt'])} Bogotá · ⏳ <b>empieza en {fmt(r['min_para'])} min</b>",
         "",
         f"🎯 <b>Lado:</b> {lado} @ <b>{r['ml_cur']}</b>",
-        f"📊 <b>Probabilidad:</b> {probabilidad(r['ml_cur'])}",
+        f"📊 <b>Señal Zcode:</b> {senal_zcode(r)}",
+        f"🏦 <b>Probabilidad según cuota:</b> {prob_cuota(r['ml_cur'])}",
         f"🔁 <b>Apertura:</b> {r['ml_open']}{mov}",
         f"💵 <b>Dinero:</b> {fmt(r['cash_all_amt'])}",
         f"👥 <b>Público:</b> {fmt(r['tickets_all'])}%",
