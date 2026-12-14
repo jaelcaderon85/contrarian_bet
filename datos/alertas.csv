@@ -1,0 +1,3 @@
+﻿fecha_alerta,game_id,team_idx,tipo,liga,local,visita,lado,cuota,prob_cuota,senal_pts,senal_nivel,cash_pct,publico_pct,cash_ratio,vegas_trap,kickoff_bog,gdate_edt,marcador,goles_local,goles_visita,lado_marca_gol,gana_sin_empate,gana_favorito,estado
+2026-12-14 03:10,64017945,2,dinero,Indonesia Liga 1,Persita,Bhayangkara Utd,Persita,2.03,49%,2,BAJA,66.0,64.0,1.99,1,2026-12-14 03:30,2026-12-14 03:30:00,,,,,,,pendiente
+2026-12-14 03:10,64017946,2,dinero,Indonesia Liga 1,PSIM Yogyakarta,Arema FC,PSIM Yogyakarta,1.84,54%,4,MEDIA,64.0,69.0,1.81,0,2026-12-14 03:30,2026-12-14 03:30:00,,,,,,,pendiente
