@@ -1,3 +1,4 @@
 estado/
 *.csv
 __pycache__/
+!datos/*.csv
