@@ -60,6 +60,20 @@ ALERTA_CASH_ACTIVA = True
 ALERTA_CASH_PCT = 60            # % minimo del ALL Cash
 ALERTA_CASH_VENTANA_MIN = 20    # minutos antes del inicio (sube este numero para recibirla antes)
 
+# Historico de alertas (se guarda en el repo) y reporte diario
+ALERTAS_CSV = os.getenv("ALERTAS_CSV", "alertas_guardadas.csv")
+RESULTADO_MIN_ESPERA = 170      # minutos tras el inicio antes de dar el partido por terminado
+RESULTADO_DIAS_MAX = 3          # si no aparece el marcador en N dias -> "sin_resultado"
+REPORTE_ACTIVO = True
+HORA_REPORTE = "20:00"          # HH:MM, hora de Bogota
+REPORTE_ESTADO = os.path.join(ESTADO_DIR, "reporte_enviado.json")
+REPORTE_VENTANA_MIN = int(os.getenv("REPORTE_VENTANA_MIN", "0"))   # 0 = sin limite; en Actions: 12
+CSV_COLS = ["fecha_alerta", "game_id", "team_idx", "tipo", "liga", "local", "visita", "lado",
+            "cuota", "prob_cuota", "senal_pts", "senal_nivel", "cash_pct", "publico_pct",
+            "cash_ratio", "vegas_trap", "kickoff_bog", "gdate_edt", "marcador",
+            "goles_local", "goles_visita", "lado_marca_gol", "gana_sin_empate",
+            "gana_favorito", "estado"]
+
 # Resumen diario: una vez al dia, a HORA_RESUMEN (hora de Bogota), envia en un solo mensaje
 # los partidos del DIA SIGUIENTE que cumplen el consenso o tienen ALL Cash >= ALERTA_CASH_PCT.
 RESUMEN_ACTIVO = True
@@ -343,7 +357,7 @@ def fmt(x, nd=0):
     return "-" if x == "" or x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
 
 
-def senal_zcode(r):
+def senal_pts(r):
     """Fuerza de la senal (0-6) del lado alertado. NO es una probabilidad de ganar;
     los pesos no estan validados con resultados."""
     pct = a_float(r["cash_all_pct"]) or 0
@@ -352,8 +366,17 @@ def senal_zcode(r):
     p += (a_float(r["cash_ratio"]) or 0) >= 2        # cash ratio
     p += (a_float(r["drop_OP"]) or 0) > 0            # la cuota bajo desde la apertura
     p += not r["vegas_trap"]
-    nivel = "🟢 <b>ALTA</b>" if p >= 5 else "🟡 <b>MEDIA</b>" if p >= 3 else "🔴 <b>BAJA</b>"
-    return f"{nivel} ({p}/6)"
+    return int(p)
+
+
+def nivel_senal(p):
+    return "ALTA" if p >= 5 else "MEDIA" if p >= 3 else "BAJA"
+
+
+def senal_zcode(r):
+    p = senal_pts(r)
+    n = nivel_senal(p)
+    return f"{ {'ALTA': '🟢', 'MEDIA': '🟡', 'BAJA': '🔴'}[n] } <b>{n}</b> ({p}/6)"
 
 
 def prob_cuota(cuota):
@@ -448,8 +471,183 @@ def alertar(rows):
         emp = por_juego[r["game_id"]].get("3", {}).get("cash_all_pct", "")
         if enviar_telegram(mensaje(r, emp)):
             vistas[f'{r["game_id"]}-msg'] = 1
+            try:
+                guardar_alerta(r)
+            except Exception as e:
+                print("error guardando alerta:", e)
         time.sleep(0.6)
     json.dump(vistas, open(ENVIADAS, "w"))
+
+
+# ---------------- Historico y resultados ----------------
+def leer_alertas():
+    try:
+        with open(ALERTAS_CSV, newline="", encoding="utf-8-sig") as fh:
+            return list(csv.DictReader(fh))
+    except FileNotFoundError:
+        return []
+
+
+def escribir_alertas(lista):
+    d = os.path.dirname(ALERTAS_CSV)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    with open(ALERTAS_CSV, "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.DictWriter(fh, fieldnames=CSV_COLS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(lista)
+
+
+def guardar_alerta(r):
+    """Agrega al CSV la alerta enviada (sin duplicar partido + lado)."""
+    lista = leer_alertas()
+    if any(a["game_id"] == str(r["game_id"]) and a["team_idx"] == str(r["team_idx"])
+           and a["gdate_edt"] == r["gdate_edt"] for a in lista):
+        return
+    ko = datetime.strptime(r["gdate_edt"], FMT).replace(tzinfo=NY).astimezone(BOG)
+    pct = r["cash_all_pct"]
+    p = senal_pts(r)
+    lado = "Empate" if r["team_idx"] == "3" else r["equipo_fila"]
+    lista.append({
+        "fecha_alerta": datetime.now(BOG).strftime("%Y-%m-%d %H:%M"),
+        "game_id": r["game_id"], "team_idx": r["team_idx"],
+        "tipo": "dinero" if pct != "" and pct >= ALERTA_CASH_PCT else "consenso",
+        "liga": r["liga"], "local": r["team2"], "visita": r["team1"], "lado": lado,
+        "cuota": r["ml_cur"], "prob_cuota": prob_cuota(r["ml_cur"]),
+        "senal_pts": p, "senal_nivel": nivel_senal(p),
+        "cash_pct": pct, "publico_pct": r["tickets_all"], "cash_ratio": r["cash_ratio"],
+        "vegas_trap": r["vegas_trap"], "kickoff_bog": ko.strftime("%Y-%m-%d %H:%M"),
+        "gdate_edt": r["gdate_edt"], "estado": "pendiente"})
+    escribir_alertas(lista)
+
+
+def leer_marcador(txt_):
+    """'1 - 0' -> (1, 0) en el orden de Zcode: primero VISITA, luego LOCAL."""
+    m = re.search(r"(\d+)\s*[-:]\s*(\d+)", txt_ or "")
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def evaluar(a, gol_visita, gol_local):
+    """Rellena marcador y las 3 columnas de resultado del lado alertado (el 'favorito')."""
+    a["goles_visita"], a["goles_local"] = gol_visita, gol_local
+    a["marcador"] = f"{gol_local}-{gol_visita} (local-visita)"
+    if a["team_idx"] == "3":                      # alerta al empate
+        a["lado_marca_gol"] = a["gana_sin_empate"] = "N/A"
+        a["gana_favorito"] = "Sí" if gol_local == gol_visita else "No"
+    else:
+        propio, rival = (gol_local, gol_visita) if a["team_idx"] == "2" else (gol_visita, gol_local)
+        a["lado_marca_gol"] = "Sí" if propio >= 1 else "No"
+        a["gana_favorito"] = "Sí" if propio > rival else "No"
+        a["gana_sin_empate"] = ("Anulada (empate)" if propio == rival
+                                else "Sí" if propio > rival else "No")
+    a["estado"] = "final"
+
+
+def actualizar_resultados(s):
+    """Busca el marcador de las alertas pendientes cuyo partido ya debio terminar."""
+    lista = leer_alertas()
+    ahora = datetime.now(BOG)
+    listas = {}
+    for a in lista:
+        if a["estado"] != "pendiente":
+            continue
+        ko = datetime.strptime(a["kickoff_bog"], "%Y-%m-%d %H:%M").replace(tzinfo=BOG)
+        if (ahora - ko).total_seconds() / 60 >= RESULTADO_MIN_ESPERA:
+            listas.setdefault(a["gdate_edt"][:10], []).append((a, ko))
+    if not listas:
+        return
+    ok = 0
+    for fecha, items in listas.items():
+        marcadores = {}
+        data = pedir(s, fecha)
+        for r in filas(data["html"], "", ahora_edt()):
+            sc = leer_marcador(r["marcador"])
+            if sc:
+                marcadores.setdefault(r["game_id"], sc)
+        for a, ko in items:
+            sc = marcadores.get(a["game_id"])
+            if sc:
+                evaluar(a, sc[0], sc[1])
+                ok += 1
+            elif (ahora - ko).days >= RESULTADO_DIAS_MAX:
+                a["estado"] = "sin_resultado"
+    escribir_alertas(lista)
+    print(f"Resultados: {ok} partido(s) actualizados de {sum(len(v) for v in listas.values())} pendientes")
+
+
+# ---------------- Reporte diario ----------------
+def _pct(n, d):
+    return f"{100 * n / d:.0f}% ({n}/{d})" if d else "sin datos"
+
+
+def estadisticas(lista):
+    fin = [a for a in lista if a["estado"] == "final" and a["team_idx"] in ("1", "2")]
+    lineas = []
+    for nombre, grupo in [("Todas", fin)] + [(f"Señal {n}", [a for a in fin if a["senal_nivel"] == n])
+                                              for n in ("ALTA", "MEDIA", "BAJA")]:
+        if not grupo:
+            continue
+        g = sum(a["gana_favorito"] == "Sí" for a in grupo)
+        m = sum(a["lado_marca_gol"] == "Sí" for a in grupo)
+        dnb = [a for a in grupo if a["gana_sin_empate"] in ("Sí", "No")]
+        w = sum(a["gana_sin_empate"] == "Sí" for a in dnb)
+        lineas.append(f"<b>{nombre}</b> ({len(grupo)}): gana {_pct(g, len(grupo))} · "
+                      f"marca gol {_pct(m, len(grupo))} · sin empate {_pct(w, len(dnb))}")
+    return lineas or ["(aún no hay partidos terminados)"]
+
+
+def linea_reporte(a):
+    icono = {"Sí": "✅", "No": "❌"}.get(a["gana_favorito"], "⏳")
+    if a["estado"] == "final" and a["gana_sin_empate"].startswith("Anulada"):
+        icono = "➖"
+    res = a["marcador"] if a["estado"] == "final" else \
+        ("sin resultado" if a["estado"] == "sin_resultado" else "pendiente")
+    extra = (f" · gol: {a['lado_marca_gol']} · sin empate: {a['gana_sin_empate']}"
+             if a["estado"] == "final" else "")
+    lado = a["lado"] if a["team_idx"] == "3" else \
+        f"{a['lado']} ({'local' if a['team_idx'] == '2' else 'visita'})"
+    return (f"{icono} {a['kickoff_bog'][11:]} {_html.escape(a['local'])} vs {_html.escape(a['visita'])}\n"
+            f"    {lado} @{a['cuota']} · {a['senal_nivel']} {a['senal_pts']}/6 · {res}{extra}")
+
+
+def construir_reporte(lista, hoy):
+    ayer = hoy - timedelta(days=1)
+    def del_dia(d):
+        return sorted((a for a in lista if a["kickoff_bog"][:10] == d.isoformat()),
+                      key=lambda a: a["kickoff_bog"])
+    bloques = [f"📈 <b>Reporte de alertas · {hoy.strftime('%d/%m')}</b> (20:00 Bogotá)"]
+    for titulo, d in (("Hoy", hoy), ("Ayer", ayer)):
+        items = del_dia(d)
+        bloques.append(f"<b>{titulo} ({len(items)})</b>")
+        bloques += [linea_reporte(a) for a in items] or ["   (sin alertas)"]
+    bloques.append("📊 <b>Acumulado</b> (lado alertado = favorito)")
+    bloques += estadisticas(lista)
+    bloques.append("✅ gana · ❌ no · ➖ empate (anulada) · ⏳ pendiente")
+    return bloques
+
+
+def reporte_diario(forzar=False):
+    if not REPORTE_ACTIVO and not forzar:
+        return
+    ahora = datetime.now(BOG)
+    hoy = ahora.date().isoformat()
+    if not forzar:
+        hh, mm = HORA_REPORTE.split(":")
+        pasados = ahora.hour * 60 + ahora.minute - (int(hh) * 60 + int(mm))
+        try:
+            enviado = json.load(open(REPORTE_ESTADO)).get("fecha") == hoy
+        except Exception:
+            enviado = False
+        if pasados < 0 or enviado or (REPORTE_VENTANA_MIN and pasados > REPORTE_VENTANA_MIN):
+            return
+    try:
+        actualizar_resultados(sesion())
+    except Exception as e:
+        print("error actualizando resultados:", e)
+    ok, n = enviar_en_partes(construir_reporte(leer_alertas(), ahora.date()))
+    if ok and not forzar:
+        json.dump({"fecha": hoy}, open(REPORTE_ESTADO, "w"))
+    print(f"Reporte: {'enviado' if ok else 'FALLO el envio'} en {n} mensaje(s)")
 
 
 # ---------------- Resumen diario ----------------
@@ -607,6 +805,10 @@ def capturar():
         alertar(rows)
     except Exception as e:
         print("error en alertas:", e)
+    try:
+        actualizar_resultados(s)
+    except Exception as e:
+        print("error actualizando resultados:", e)
 
     cons = [r for r in rows if r["consenso"] == 1 and r["prepartido"] == 1]
     dinero = [r for r in rows if r["prepartido"] == 1 and r["cash_all_pct"] != ""
@@ -645,6 +847,8 @@ if __name__ == "__main__":
         print("OK" if enviar_telegram("✅ Prueba del bot Zcode") else "FALLO")
     elif modo == "resumen":
         resumen_diario(forzar=True)      # envia el resumen ya, para probarlo
+    elif modo == "reporte":
+        reporte_diario(forzar=True)      # actualiza resultados y envia el reporte ya
     elif modo == "loop":
         fallos = 0
         while True:
@@ -658,8 +862,9 @@ if __name__ == "__main__":
                     enviar_telegram(f"⚠️ Captura Zcode falla {fallos} veces seguidas: {e}")
             try:
                 resumen_diario()
+                reporte_diario()
             except Exception as e:
-                print("error en resumen:", e)
+                print("error en resumen/reporte:", e)
             espera = INTERVALO
             s = espera_hasta_resumen()
             if s is not None and s < INTERVALO:
@@ -671,3 +876,7 @@ if __name__ == "__main__":
             resumen_diario()
         except Exception as e:
             print("error en resumen:", e)
+        try:
+            reporte_diario()
+        except Exception as e:
+            print("error en reporte:", e)

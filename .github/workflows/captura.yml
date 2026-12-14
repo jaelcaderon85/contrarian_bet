@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "captura = normal | test = mensaje de prueba | resumen = envia ya el resumen de manana"
+        description: "captura = normal | test = mensaje de prueba | resumen = envia ya el resumen de manana | reporte = actualiza resultados y envia ya el reporte"
         type: choice
         default: captura
-        options: [captura, test, resumen]
+        options: [captura, test, resumen, reporte]
 
 # Nunca dos corridas a la vez (evita alertas duplicadas)
 concurrency:
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # para guardar datos/alertas.csv en el repositorio
 
 jobs:
   captura:
@@ -50,6 +50,8 @@ jobs:
           ESTADO_DIR: estado
           GUARDAR_CSV: "0"
           RESUMEN_VENTANA_MIN: "12"
+          REPORTE_VENTANA_MIN: "12"
+          ALERTAS_CSV: datos/alertas.csv
           MODO: ${{ inputs.modo || 'captura' }}
         run: python captura_v2.py "$MODO"
 
@@ -60,3 +62,15 @@ jobs:
           path: estado
           key: estado-${{ github.run_id }}
 
+      # Guarda el historico de alertas y resultados en el repositorio
+      - name: Guardar alertas en el repositorio
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain datos)" ]; then
+            git config user.name "captura-zcode"
+            git config user.email "actions@github.com"
+            git add datos
+            git commit -m "Actualiza alertas y resultados"
+            git pull --rebase -q
+            git push
+          fi
