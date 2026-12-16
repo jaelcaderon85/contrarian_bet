@@ -92,6 +92,9 @@ DIV_TOTALES = 20         # divergencia minima (pts) dinero vs publico en Over/Un
 # Si defines las variables de entorno TG_TOKEN / TG_CHAT, esas tienen prioridad.
 TG_TOKEN = os.getenv("TG_TOKEN") or "PEGA_AQUI_TU_TOKEN"
 TG_CHAT = os.getenv("TG_CHAT") or "-1003887899315"
+# Grupo extra: recibe SOLO las alertas de dinero (ALL Cash >= ALERTA_CASH_PCT), ademas del chat principal.
+# Vacio ("") = desactivado. El bot debe estar en el grupo.
+TG_CHAT_DINERO = os.getenv("TG_CHAT_DINERO", "-5531143862")
 
 CAMPOS = ["captura_utc", "game_id", "gdate_edt", "min_para", "liga", "team_idx",
           "team1", "team2", "equipo_fila", "odd1_attr", "odd2_attr", "ml_open", "ml_cur",
@@ -357,13 +360,14 @@ def puntaje(r):
 
 
 # ---------------- Telegram ----------------
-def enviar_telegram(texto):
-    if not TG_TOKEN or TG_TOKEN.startswith("PEGA_AQUI") or not TG_CHAT:
+def enviar_telegram(texto, chat=None):
+    chat = chat or TG_CHAT
+    if not TG_TOKEN or TG_TOKEN.startswith("PEGA_AQUI") or not chat:
         print("Telegram sin configurar: pega tu token en TG_TOKEN al inicio del archivo")
         return False
     for _ in range(3):
         resp = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-                             data={"chat_id": TG_CHAT, "text": texto, "parse_mode": "HTML"},
+                             data={"chat_id": chat, "text": texto, "parse_mode": "HTML"},
                              timeout=30)
         if resp.status_code == 200:
             return True
@@ -499,8 +503,13 @@ def alertar(rows):
     orden = sorted(elegidas.values(), key=lambda r: -(a_float(r["cash_all_pct"]) or 0))
     for r in orden[:MAX_ALERTAS]:
         emp = por_juego[r["game_id"]].get("3", {}).get("cash_all_pct", "")
-        if enviar_telegram(mensaje(r, emp)):
+        texto = mensaje(r, emp)
+        if enviar_telegram(texto):
             vistas[f'{r["game_id"]}-msg'] = 1
+            pct = r["cash_all_pct"]
+            if TG_CHAT_DINERO and pct != "" and pct >= ALERTA_CASH_PCT:
+                if not enviar_telegram(texto, TG_CHAT_DINERO):
+                    print("no se pudo enviar al grupo de dinero:", r["team1"], "vs", r["team2"])
             try:
                 guardar_alerta(r)
             except Exception as e:
@@ -899,6 +908,9 @@ if __name__ == "__main__":
     modo = sys.argv[1] if len(sys.argv) > 1 else ""
     if modo == "test":
         print("OK" if enviar_telegram("✅ Prueba del bot Zcode") else "FALLO")
+        if TG_CHAT_DINERO:
+            print("Grupo dinero:", "OK" if enviar_telegram("✅ Prueba del bot Zcode (grupo de alertas de dinero)",
+                                                           TG_CHAT_DINERO) else "FALLO")
     elif modo == "resumen":
         resumen_diario(forzar=True)      # envia el resumen ya, para probarlo
     elif modo == "reporte":
