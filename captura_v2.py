@@ -100,7 +100,7 @@ CAMPOS = ["captura_utc", "game_id", "gdate_edt", "min_para", "liga", "team_idx",
           "cash_all_amt", "cash_ml_amt", "cash_ratio", "div_ml",
           "pub_over", "pub_under", "cash_over", "cash_under", "div_over",
           "cash_diff", "tot_diff", "t_tickets", "t_cash", "c_pc_diff", "c_diff",
-          "marcador", "vegas_trap", "lr_signals", "prepartido",
+          "marcador", "goles", "estado_partido", "vegas_trap", "lr_signals", "prepartido",
           "lado_dinero", "es_lado_dinero", "dif_cash_lado", "consenso", "puntaje"]
 
 
@@ -189,6 +189,35 @@ def diagnostico(data, html, fecha):
 
 
 # ---------------- Parseo ----------------
+def _goles(g):
+    """Goles del equipo de esta fila. En la tarjeta: nombre, MARCADOR, cuota ('Daegu', '1', '1.74', ...)."""
+    def val(x):
+        m = re.fullmatch(r"\s*(\d{1,2})\s*", x or "")
+        return m.group(1) if m else None
+    for el in g.select(".Score, .Score1, .Score2, .score"):
+        v = val(txt(el))
+        if v is not None:
+            return v
+    inp = g.select_one("input[name=score]")
+    if inp and val(inp.get("value")) is not None:
+        return val(inp.get("value"))
+    toks = list(g.stripped_strings)
+    nombre = txt(g.select_one(".team"))
+    i = toks.index(nombre) if nombre in toks else 0
+    if len(toks) > i + 2 and val(toks[i + 1]) is not None and (
+            re.fullmatch(r"\d+(?:\.\d+)?", toks[i + 2]) or toks[i + 2].startswith("Odds")):
+        return val(toks[i + 1])
+    return None
+
+
+def _estado(g):
+    inp = g.select_one("input[name=status]")
+    if inp and inp.get("value"):
+        return inp.get("value")
+    el = g.select_one(".Status, .status, .GameStatus")
+    return txt(el) if el else (g.get("data-status") or "")
+
+
 def filas(html, ahora_utc, ahora_e):
     soup = BeautifulSoup(html, "html.parser")
     out = []
@@ -259,6 +288,7 @@ def filas(html, ahora_utc, ahora_e):
             "t_tickets": a.get("data-t_tickets"), "t_cash": a.get("data-t_cash"),
             "c_pc_diff": a.get("data-c_pc_diff"), "c_diff": a.get("data-c_diff"),
             "marcador": txt(g.select_one(".Score")),
+            "goles": _goles(g), "estado_partido": _estado(g),
             "vegas_trap": 1 if g.select_one(".VegasTrap") else 0,
             "lr_signals": " ".join(txt(p) for p in g.select(".LRSignals .Text p")),
             "lado_dinero": "", "es_lado_dinero": "", "dif_cash_lado": "",
@@ -558,15 +588,39 @@ def actualizar_resultados(s):
         return
     ok = 0
     for fecha, items in listas.items():
-        marcadores = {}
+        marcadores, anulados, estados = {}, set(), Counter()
         data = pedir(s, fecha)
+        por_fila = {}
         for r in filas(data["html"], "", ahora_edt()):
-            sc = leer_marcador(r["marcador"])
+            estados[r["estado_partido"]] += 1
+            if re.search(r"postp|aplaz|cancel|susp|aband|walkover", r["estado_partido"] or "", re.I):
+                anulados.add(r["game_id"])
+            por_fila.setdefault(r["game_id"], {})[r["team_idx"]] = r
+            sc = leer_marcador(r["marcador"])            # respaldo: "a - b" en un solo elemento
             if sc:
                 marcadores.setdefault(r["game_id"], sc)
+        for gid, f in por_fila.items():                  # fila 1 = visita, fila 2 = local
+            v, l = (f.get("1") or {}).get("goles"), (f.get("2") or {}).get("goles")
+            if v is not None and l is not None:
+                marcadores[gid] = (int(v), int(l))
+        try:   # diagnostico: por que no aparece el marcador
+            soup = BeautifulSoup(data["html"], "html.parser")
+            ids_html = {g.get("data-game-id") for g in soup.select("div.game[data-game-id]")}
+            pend = {x["game_id"] for x, _ in items}
+            print(f"DIAG {fecha}: partidos en HTML={len(ids_html)} | pendientes presentes="
+                  f"{len(pend & ids_html)}/{len(pend)} | con marcador={len(marcadores)} "
+                  f"| estados={dict(estados.most_common(8))}")
+            for gid in sorted(pend & ids_html)[:2]:
+                g = soup.select_one(f'div.game[data-game-id="{gid}"]')
+                clases = sorted({c for el in g.find_all(True) for c in el.get("class", [])})
+                print(f"DIAG muestra {gid} | texto: {g.get_text(' ', strip=True)[:300]} | clases: {clases[:40]}")
+        except Exception as e:
+            print("DIAG error:", e)
         for a, ko in items:
             sc = marcadores.get(a["game_id"])
-            if sc:
+            if a["game_id"] in anulados:
+                a["estado"] = "sin_resultado"
+            elif sc:
                 evaluar(a, sc[0], sc[1])
                 ok += 1
             elif (ahora - ko).days >= RESULTADO_DIAS_MAX:
@@ -796,7 +850,7 @@ def capturar():
     if GUARDAR_CSV:
         nuevo = not os.path.exists(SALIDA)
         with open(SALIDA, "a", newline="", encoding="utf-8-sig") as fh:
-            w = csv.DictWriter(fh, fieldnames=CAMPOS)
+            w = csv.DictWriter(fh, fieldnames=CAMPOS, extrasaction="ignore")
             if nuevo:
                 w.writeheader()
             w.writerows(a_guardar)
