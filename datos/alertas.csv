@@ -1,52 +1,52 @@
 ﻿fecha_alerta,game_id,team_idx,tipo,liga,local,visita,lado,cuota,prob_cuota,senal_pts,senal_nivel,cash_pct,publico_pct,cash_ratio,vegas_trap,kickoff_bog,gdate_edt,marcador,goles_local,goles_visita,lado_marca_gol,gana_sin_empate,gana_favorito,estado
-2026-12-14 03:10,64017945,2,dinero,Indonesia Liga 1,Persita,Bhayangkara Utd,Persita,2.03,49%,2,BAJA,66.0,64.0,1.99,1,2026-12-14 03:30,2026-12-14 03:30:00,,,,,,,pendiente
-2026-12-14 03:10,64017946,2,dinero,Indonesia Liga 1,PSIM Yogyakarta,Arema FC,PSIM Yogyakarta,1.84,54%,4,MEDIA,64.0,69.0,1.81,0,2026-12-14 03:30,2026-12-14 03:30:00,,,,,,,pendiente
-2026-12-14 05:40,64017003,2,dinero,Armenia Premier League,Ararat-Armenia,Ararat Yerevan,Ararat-Armenia,1.183,85%,6,ALTA,75.0,82.0,3.09,0,2026-12-14 06:00,2026-12-14 06:00:00,,,,,,,pendiente
-2026-12-14 05:40,64016824,1,consenso,Ukraine Premier League,Obolon,Epitsentr,Epitsentr,2.3,43%,2,BAJA,50.0,46.0,1.03,0,2026-12-14 06:00,2026-12-14 06:00:00,,,,,,,pendiente
-2026-12-14 06:40,64017948,2,dinero,Indonesia Liga 1,Persik Kediri,Persijap Jepara,Persik Kediri,1.29,78%,6,ALTA,83.0,61.0,4.83,0,2026-12-14 07:00,2026-12-14 07:00:00,,,,,,,pendiente
-2026-12-14 07:00,64017460,1,dinero,Saudi Arabia Division 1,Al Taee,Al Najma,Al Najma,1.55,65%,4,MEDIA,67.0,48.0,2.08,0,2026-12-14 07:20,2026-12-14 07:20:00,,,,,,,pendiente
-2026-12-14 07:40,64028995,2,dinero,Tunisia Ligue 2,Soliman,EM Mahdia,Soliman,Odds from APIare not available yet,sin dato,3,MEDIA,72.0,,2.63,0,2026-12-14 08:00,2026-12-14 08:00:00,,,,,,,pendiente
-2026-12-14 07:40,64028996,2,dinero,Tunisia Ligue 2,Sporting Ben Arous,Msaken,Sporting Ben Arous,Odds from APIare not available yet,sin dato,2,BAJA,62.0,,1.64,0,2026-12-14 08:00,2026-12-14 08:00:00,,,,,,,pendiente
-2026-12-14 08:40,64016757,2,consenso,India ISL,Kerala Blasters,Punjab,Kerala Blasters,2.29,44%,2,BAJA,55.0,56.0,1.25,0,2026-12-14 09:00,2026-12-14 09:00:00,,,,,,,pendiente
-2026-12-14 09:00,64021491,2,dinero,Kuwait Premier League,Al Kuwait,Al-Fahaheel,Al Kuwait,1.073,93%,4,MEDIA,85.0,64.0,5.72,1,2026-12-14 09:20,2026-12-14 09:20:00,,,,,,,pendiente
-2026-12-14 09:40,64020941,2,consenso,Egypt Premier League,ZED,Petrojet,ZED,2.02,50%,3,MEDIA,55.0,66.0,1.22,0,2026-12-14 10:00,2026-12-14 10:00:00,,,,,,,pendiente
-2026-12-14 09:55,64021811,2,dinero,Azerbaijan Premier League,Neftci Baku,Imisli FK,Neftci Baku,1.24,81%,4,MEDIA,80.0,77.0,4.06,1,2026-12-14 10:15,2026-12-14 10:15:00,,,,,,,pendiente
+2026-12-14 03:10,64017945,2,dinero,Indonesia Liga 1,Persita,Bhayangkara Utd,Persita,2.03,49%,2,BAJA,66.0,64.0,1.99,1,2026-12-14 03:30,2026-12-14 03:30:00,1-1 (local-visita),1,1,Sí,Anulada (empate),No,final
+2026-12-14 03:10,64017946,2,dinero,Indonesia Liga 1,PSIM Yogyakarta,Arema FC,PSIM Yogyakarta,1.84,54%,4,MEDIA,64.0,69.0,1.81,0,2026-12-14 03:30,2026-12-14 03:30:00,2-0 (local-visita),2,0,Sí,Sí,Sí,final
+2026-12-14 05:40,64017003,2,dinero,Armenia Premier League,Ararat-Armenia,Ararat Yerevan,Ararat-Armenia,1.183,85%,6,ALTA,75.0,82.0,3.09,0,2026-12-14 06:00,2026-12-14 06:00:00,2-0 (local-visita),2,0,Sí,Sí,Sí,final
+2026-12-14 05:40,64016824,1,consenso,Ukraine Premier League,Obolon,Epitsentr,Epitsentr,2.3,43%,2,BAJA,50.0,46.0,1.03,0,2026-12-14 06:00,2026-12-14 06:00:00,3-1 (local-visita),3,1,Sí,No,No,final
+2026-12-14 06:40,64017948,2,dinero,Indonesia Liga 1,Persik Kediri,Persijap Jepara,Persik Kediri,1.29,78%,6,ALTA,83.0,61.0,4.83,0,2026-12-14 07:00,2026-12-14 07:00:00,4-1 (local-visita),4,1,Sí,Sí,Sí,final
+2026-12-14 07:00,64017460,1,dinero,Saudi Arabia Division 1,Al Taee,Al Najma,Al Najma,1.55,65%,4,MEDIA,67.0,48.0,2.08,0,2026-12-14 07:20,2026-12-14 07:20:00,2-0 (local-visita),2,0,No,No,No,final
+2026-12-14 07:40,64028995,2,dinero,Tunisia Ligue 2,Soliman,EM Mahdia,Soliman,Odds from APIare not available yet,sin dato,3,MEDIA,72.0,,2.63,0,2026-12-14 08:00,2026-12-14 08:00:00,2-0 (local-visita),2,0,Sí,Sí,Sí,final
+2026-12-14 07:40,64028996,2,dinero,Tunisia Ligue 2,Sporting Ben Arous,Msaken,Sporting Ben Arous,Odds from APIare not available yet,sin dato,2,BAJA,62.0,,1.64,0,2026-12-14 08:00,2026-12-14 08:00:00,0-0 (local-visita),0,0,No,Anulada (empate),No,final
+2026-12-14 08:40,64016757,2,consenso,India ISL,Kerala Blasters,Punjab,Kerala Blasters,2.29,44%,2,BAJA,55.0,56.0,1.25,0,2026-12-14 09:00,2026-12-14 09:00:00,0-0 (local-visita),0,0,No,Anulada (empate),No,final
+2026-12-14 09:00,64021491,2,dinero,Kuwait Premier League,Al Kuwait,Al-Fahaheel,Al Kuwait,1.073,93%,4,MEDIA,85.0,64.0,5.72,1,2026-12-14 09:20,2026-12-14 09:20:00,4-1 (local-visita),4,1,Sí,Sí,Sí,final
+2026-12-14 09:40,64020941,2,consenso,Egypt Premier League,ZED,Petrojet,ZED,2.02,50%,3,MEDIA,55.0,66.0,1.22,0,2026-12-14 10:00,2026-12-14 10:00:00,5-2 (local-visita),5,2,Sí,Sí,Sí,final
+2026-12-14 09:55,64021811,2,dinero,Azerbaijan Premier League,Neftci Baku,Imisli FK,Neftci Baku,1.24,81%,4,MEDIA,80.0,77.0,4.06,1,2026-12-14 10:15,2026-12-14 10:15:00,1-0 (local-visita),1,0,Sí,Sí,Sí,final
 2026-12-14 10:40,64014770,1,dinero,Czech Republic Gambrinus League,Zlin,Plzen,Plzen,1.48,68%,4,MEDIA,82.0,53.0,4.86,0,2026-12-14 11:00,2026-12-14 11:00:00,,,,,,,pendiente
-2026-12-14 10:40,64016819,2,dinero,Ukraine Premier League,Karpaty,Kryvbas,Karpaty,1.47,68%,5,ALTA,80.0,73.0,4.01,1,2026-12-14 11:00,2026-12-14 11:00:00,,,,,,,pendiente
-2026-12-14 10:40,64024434,1,dinero,Bulgaria Bulgarian Cup,Slavia Sofia,CSKA Sofia,CSKA Sofia,1.373,73%,2,BAJA,65.0,55.0,1.93,1,2026-12-14 11:00,2026-12-14 11:00:00,,,,,,,pendiente
-2026-12-14 11:40,64020249,1,dinero,Turkey Super Lig,Gaziantep,Besiktas,Besiktas,1.491,67%,3,MEDIA,77.0,54.0,3.54,1,2026-12-14 12:00,2026-12-14 12:00:00,,,,,,,pendiente
-2026-12-14 11:40,64016003,1,dinero,Croatia First Division,Lok. Zagreb,D. Zagreb,D. Zagreb,1.22,82%,4,MEDIA,73.0,77.0,2.69,1,2026-12-14 12:00,2026-12-14 12:00:00,,,,,,,pendiente
-2026-12-14 11:40,64014491,2,dinero,Israel Leumit League,Yehuda,Maccabi Bnei Raina,Yehuda,1.64,61%,3,MEDIA,66.0,64.0,1.92,0,2026-12-14 12:00,2026-12-14 12:00:00,,,,,,,pendiente
-2026-12-14 11:40,64014495,2,dinero,Israel Leumit League,M. Herzliya,Ironi Modiin,M. Herzliya,1.9,53%,2,BAJA,61.0,68.0,1.61,1,2026-12-14 12:00,2026-12-14 12:00:00,,,,,,,pendiente
-2026-12-14 11:40,64012729,2,consenso,Greece Super League,Kifisias,OFI Crete,Kifisias,2.01,50%,2,BAJA,57.0,67.0,1.37,1,2026-12-14 12:00,2026-12-14 12:00:00,,,,,,,pendiente
-2026-12-14 12:10,64014378,2,consenso,Italy Serie A,Atalanta,Genoa,Atalanta,1.884,53%,4,MEDIA,54.0,71.0,2.48,0,2026-12-14 12:30,2026-12-14 12:30:00,,,,,,,pendiente
-2026-12-14 12:40,64020942,2,dinero,Egypt Premier League,Al Ahly,Asyut Petroleum,Al Ahly,1.149,87%,5,ALTA,84.0,79.0,5.21,1,2026-12-14 13:00,2026-12-14 13:00:00,,,,,,,pendiente
-2026-12-14 12:40,64020940,2,dinero,Egypt Premier League,Pyramids,National Bank Egypt,Pyramids,1.53,65%,3,MEDIA,73.0,68.0,2.7,1,2026-12-14 13:00,2026-12-14 13:00:00,,,,,,,pendiente
-2026-12-14 12:40,64014771,1,dinero,Czech Republic Gambrinus League,Teplice,Sparta Prague,Sparta Prague,1.59,63%,3,MEDIA,72.0,49.0,2.56,1,2026-12-14 13:00,2026-12-14 13:00:00,,,,,,,pendiente
-2026-12-14 12:40,64018286,2,dinero,Poland Ekstraklasa,Piast Gliwice,Zaglebie,Piast Gliwice,1.9,53%,4,MEDIA,63.0,68.0,1.76,0,2026-12-14 13:00,2026-12-14 13:00:00,,,,,,,pendiente
-2026-12-14 13:10,64017211,1,consenso,Israel Ligat ha'Al,Beitar Jerusalem,Hapoel Tel Aviv,Hapoel Tel Aviv,2.16,46%,2,BAJA,56.0,46.0,1.31,0,2026-12-14 13:30,2026-12-14 13:30:00,,,,,,,pendiente
-2026-12-14 13:25,64019555,2,consenso,Portugal Segunda Liga,Felgueiras,Torreense,Felgueiras,2.12,47%,2,BAJA,57.0,62.0,1.35,1,2026-12-14 13:45,2026-12-14 13:45:00,,,,,,,pendiente
-2026-12-14 13:40,64015714,1,dinero,England Premier League 2,Birmingham U21,Manchester City U21,Manchester City U21,Odds from APIare not available yet,sin dato,4,MEDIA,84.0,,5.6,0,2026-12-14 14:00,2026-12-14 14:00:00,,,,,,,pendiente
-2026-12-14 13:40,64012821,2,dinero,Netherlands Eerste Divisie,FC Emmen,Helmond,FC Emmen,1.73,58%,4,MEDIA,82.0,53.0,4.59,0,2026-12-14 14:00,2026-12-14 14:00:00,,,,,,,pendiente
-2026-12-14 13:40,64012822,2,dinero,Netherlands Eerste Divisie,Volendam,Eindhoven FC,Volendam,1.67,60%,3,MEDIA,77.0,49.0,3.43,1,2026-12-14 14:00,2026-12-14 14:00:00,,,,,,,pendiente
-2026-12-14 13:40,64015708,2,dinero,England Premier League 2,Chelsea U21,Wolves U21,Chelsea U21,Odds from APIare not available yet,sin dato,3,MEDIA,71.0,,2.48,0,2026-12-14 14:00,2026-12-14 14:00:00,,,,,,,pendiente
-2026-12-14 13:40,64015716,2,dinero,England Premier League 2,Crystal Palace U21,Burnley U21,Crystal Palace U21,1.45,69%,3,MEDIA,62.0,56.0,1.67,0,2026-12-14 14:00,2026-12-14 14:00:00,,,,,,,pendiente
-2026-12-14 14:25,64018178,1,dinero,France Ligue 2,Sochaux,Montpellier,Montpellier,1.9,53%,4,MEDIA,68.0,64.0,2.22,1,2026-12-14 14:45,2026-12-14 14:45:00,,,,,,,pendiente
-2026-12-14 14:25,64022723,2,dinero,Italy Lega Pro - Group B,Latina,Livorno,Latina,1.6,62%,3,MEDIA,66.0,48.0,2.02,1,2026-12-14 14:45,2026-12-14 14:45:00,,,,,,,pendiente
-2026-12-14 14:55,64019776,2,dinero,Portugal Primeira Liga,Benfica,Braga,Benfica,1.396,72%,1,BAJA,60.0,59.0,1.64,1,2026-12-14 15:15,2026-12-14 15:15:00,,,,,,,pendiente
+2026-12-14 10:40,64016819,2,dinero,Ukraine Premier League,Karpaty,Kryvbas,Karpaty,1.47,68%,5,ALTA,80.0,73.0,4.01,1,2026-12-14 11:00,2026-12-14 11:00:00,2-2 (local-visita),2,2,Sí,Anulada (empate),No,final
+2026-12-14 10:40,64024434,1,dinero,Bulgaria Bulgarian Cup,Slavia Sofia,CSKA Sofia,CSKA Sofia,1.373,73%,2,BAJA,65.0,55.0,1.93,1,2026-12-14 11:00,2026-12-14 11:00:00,0-4 (local-visita),0,4,Sí,Sí,Sí,final
+2026-12-14 11:40,64020249,1,dinero,Turkey Super Lig,Gaziantep,Besiktas,Besiktas,1.491,67%,3,MEDIA,77.0,54.0,3.54,1,2026-12-14 12:00,2026-12-14 12:00:00,1-3 (local-visita),1,3,Sí,Sí,Sí,final
+2026-12-14 11:40,64016003,1,dinero,Croatia First Division,Lok. Zagreb,D. Zagreb,D. Zagreb,1.22,82%,4,MEDIA,73.0,77.0,2.69,1,2026-12-14 12:00,2026-12-14 12:00:00,0-4 (local-visita),0,4,Sí,Sí,Sí,final
+2026-12-14 11:40,64014491,2,dinero,Israel Leumit League,Yehuda,Maccabi Bnei Raina,Yehuda,1.64,61%,3,MEDIA,66.0,64.0,1.92,0,2026-12-14 12:00,2026-12-14 12:00:00,4-0 (local-visita),4,0,Sí,Sí,Sí,final
+2026-12-14 11:40,64014495,2,dinero,Israel Leumit League,M. Herzliya,Ironi Modiin,M. Herzliya,1.9,53%,2,BAJA,61.0,68.0,1.61,1,2026-12-14 12:00,2026-12-14 12:00:00,3-0 (local-visita),3,0,Sí,Sí,Sí,final
+2026-12-14 11:40,64012729,2,consenso,Greece Super League,Kifisias,OFI Crete,Kifisias,2.01,50%,2,BAJA,57.0,67.0,1.37,1,2026-12-14 12:00,2026-12-14 12:00:00,2-2 (local-visita),2,2,Sí,Anulada (empate),No,final
+2026-12-14 12:10,64014378,2,consenso,Italy Serie A,Atalanta,Genoa,Atalanta,1.884,53%,4,MEDIA,54.0,71.0,2.48,0,2026-12-14 12:30,2026-12-14 12:30:00,3-0 (local-visita),3,0,Sí,Sí,Sí,final
+2026-12-14 12:40,64020942,2,dinero,Egypt Premier League,Al Ahly,Asyut Petroleum,Al Ahly,1.149,87%,5,ALTA,84.0,79.0,5.21,1,2026-12-14 13:00,2026-12-14 13:00:00,4-1 (local-visita),4,1,Sí,Sí,Sí,final
+2026-12-14 12:40,64020940,2,dinero,Egypt Premier League,Pyramids,National Bank Egypt,Pyramids,1.53,65%,3,MEDIA,73.0,68.0,2.7,1,2026-12-14 13:00,2026-12-14 13:00:00,2-0 (local-visita),2,0,Sí,Sí,Sí,final
+2026-12-14 12:40,64014771,1,dinero,Czech Republic Gambrinus League,Teplice,Sparta Prague,Sparta Prague,1.59,63%,3,MEDIA,72.0,49.0,2.56,1,2026-12-14 13:00,2026-12-14 13:00:00,3-1 (local-visita),3,1,Sí,No,No,final
+2026-12-14 12:40,64018286,2,dinero,Poland Ekstraklasa,Piast Gliwice,Zaglebie,Piast Gliwice,1.9,53%,4,MEDIA,63.0,68.0,1.76,0,2026-12-14 13:00,2026-12-14 13:00:00,3-1 (local-visita),3,1,Sí,Sí,Sí,final
+2026-12-14 13:10,64017211,1,consenso,Israel Ligat ha'Al,Beitar Jerusalem,Hapoel Tel Aviv,Hapoel Tel Aviv,2.16,46%,2,BAJA,56.0,46.0,1.31,0,2026-12-14 13:30,2026-12-14 13:30:00,1-0 (local-visita),1,0,No,No,No,final
+2026-12-14 13:25,64019555,2,consenso,Portugal Segunda Liga,Felgueiras,Torreense,Felgueiras,2.12,47%,2,BAJA,57.0,62.0,1.35,1,2026-12-14 13:45,2026-12-14 13:45:00,1-1 (local-visita),1,1,Sí,Anulada (empate),No,final
+2026-12-14 13:40,64015714,1,dinero,England Premier League 2,Birmingham U21,Manchester City U21,Manchester City U21,Odds from APIare not available yet,sin dato,4,MEDIA,84.0,,5.6,0,2026-12-14 14:00,2026-12-14 14:00:00,0-3 (local-visita),0,3,Sí,Sí,Sí,final
+2026-12-14 13:40,64012821,2,dinero,Netherlands Eerste Divisie,FC Emmen,Helmond,FC Emmen,1.73,58%,4,MEDIA,82.0,53.0,4.59,0,2026-12-14 14:00,2026-12-14 14:00:00,2-3 (local-visita),2,3,Sí,No,No,final
+2026-12-14 13:40,64012822,2,dinero,Netherlands Eerste Divisie,Volendam,Eindhoven FC,Volendam,1.67,60%,3,MEDIA,77.0,49.0,3.43,1,2026-12-14 14:00,2026-12-14 14:00:00,4-0 (local-visita),4,0,Sí,Sí,Sí,final
+2026-12-14 13:40,64015708,2,dinero,England Premier League 2,Chelsea U21,Wolves U21,Chelsea U21,Odds from APIare not available yet,sin dato,3,MEDIA,71.0,,2.48,0,2026-12-14 14:00,2026-12-14 14:00:00,3-1 (local-visita),3,1,Sí,Sí,Sí,final
+2026-12-14 13:40,64015716,2,dinero,England Premier League 2,Crystal Palace U21,Burnley U21,Crystal Palace U21,1.45,69%,3,MEDIA,62.0,56.0,1.67,0,2026-12-14 14:00,2026-12-14 14:00:00,2-2 (local-visita),2,2,Sí,Anulada (empate),No,final
+2026-12-14 14:25,64018178,1,dinero,France Ligue 2,Sochaux,Montpellier,Montpellier,1.9,53%,4,MEDIA,68.0,64.0,2.22,1,2026-12-14 14:45,2026-12-14 14:45:00,0-0 (local-visita),0,0,No,Anulada (empate),No,final
+2026-12-14 14:25,64022723,2,dinero,Italy Lega Pro - Group B,Latina,Livorno,Latina,1.6,62%,3,MEDIA,66.0,48.0,2.02,1,2026-12-14 14:45,2026-12-14 14:45:00,3-0 (local-visita),3,0,Sí,Sí,Sí,final
+2026-12-14 14:55,64019776,2,dinero,Portugal Primeira Liga,Benfica,Braga,Benfica,1.396,72%,1,BAJA,60.0,59.0,1.64,1,2026-12-14 15:15,2026-12-14 15:15:00,3-2 (local-visita),3,2,Sí,Sí,Sí,final
 2026-12-14 15:25,64019553,2,dinero,Portugal Segunda Liga,Chaves,FC Porto B,Chaves,1.75,57%,4,MEDIA,63.0,69.0,1.73,0,2026-12-14 15:45,2026-12-14 15:45:00,,,,,,,pendiente
-2026-12-15 06:40,64020873,1,consenso,Kenya Premier League,KCB,Police FC,Police FC,3.93,25%,1,BAJA,52.0,19.0,1.08,1,2026-12-15 07:00,2026-12-15 07:00:00,,,,,,,pendiente
-2026-12-15 07:00,64017459,2,consenso,Saudi Arabia Division 1,Al Bukayriyah,Jeddah,Al Bukayriyah,2,50%,2,BAJA,54.0,66.0,1.18,1,2026-12-15 07:20,2026-12-15 07:20:00,,,,,,,pendiente
-2026-12-15 07:40,64029002,2,consenso,Tunisia Ligue 2,Moknine,Korba,Moknine,2.56,39%,1,BAJA,50.0,27.0,1.05,1,2026-12-15 08:00,2026-12-15 08:00:00,,,,,,,pendiente
-2026-12-15 09:40,64014208,2,dinero,Portugal Revelacao U23,Leixoes U23,Santa Clara U23,Leixoes U23,2.08,48%,5,ALTA,80.0,61.0,4.14,1,2026-12-15 10:00,2026-12-15 10:00:00,,,,,,,pendiente
+2026-12-15 06:40,64020873,1,consenso,Kenya Premier League,KCB,Police FC,Police FC,3.93,25%,1,BAJA,52.0,19.0,1.08,1,2026-12-15 07:00,2026-12-15 07:00:00,2-2 (local-visita),2,2,Sí,Anulada (empate),No,final
+2026-12-15 07:00,64017459,2,consenso,Saudi Arabia Division 1,Al Bukayriyah,Jeddah,Al Bukayriyah,2,50%,2,BAJA,54.0,66.0,1.18,1,2026-12-15 07:20,2026-12-15 07:20:00,3-0 (local-visita),3,0,Sí,Sí,Sí,final
+2026-12-15 07:40,64029002,2,consenso,Tunisia Ligue 2,Moknine,Korba,Moknine,2.56,39%,1,BAJA,50.0,27.0,1.05,1,2026-12-15 08:00,2026-12-15 08:00:00,1-2 (local-visita),1,2,Sí,No,No,final
+2026-12-15 09:40,64014208,2,dinero,Portugal Revelacao U23,Leixoes U23,Santa Clara U23,Leixoes U23,2.08,48%,5,ALTA,80.0,61.0,4.14,1,2026-12-15 10:00,2026-12-15 10:00:00,1-2 (local-visita),1,2,Sí,No,No,final
 2026-12-15 09:40,64014206,2,consenso,Portugal Revelacao U23,Estrela U23,Gil Vicente U23,Estrela U23,2.15,47%,1,BAJA,52.0,31.0,1.12,1,2026-12-15 10:00,2026-12-15 10:00:00,,,,,,,pendiente
 2026-12-15 10:40,64029595,2,dinero,Mauritania Ligue 1,Nouadhibou,Nzeidane,Nouadhibou,1.58,63%,2,BAJA,68.0,49.0,2.15,1,2026-12-15 11:00,2026-12-15 11:00:00,,,,,,,pendiente
 2026-12-15 11:40,64013820,1,dinero,Cyprus First Division,Omonia Aradippou,Omonia,Omonia,1.194,84%,5,ALTA,87.0,76.0,6.88,1,2026-12-15 12:00,2026-12-15 12:00:00,,,,,,,pendiente
-2026-12-15 12:20,64018802,1,consenso,South Africa Premier League,Chippa Utd.,Amazulu,Amazulu,2.17,46%,2,BAJA,50.0,45.0,1.03,0,2026-12-15 12:30,2026-12-15 12:30:00,,,,,,,pendiente
-2026-12-15 12:45,64020945,1,consenso,Egypt Premier League,Wadi Degla,Ceramica Cleopatra,Ceramica Cleopatra,2.4,42%,2,BAJA,51.0,56.0,1.06,0,2026-12-15 13:00,2026-12-15 13:00:00,,,,,,,pendiente
-2026-12-15 14:25,64013147,2,dinero,England National L. South,Torquay,Dover Ath.,Torquay,1.454,69%,4,MEDIA,71.0,73.0,2.44,1,2026-12-15 14:45,2026-12-15 14:45:00,,,,,,,pendiente
+2026-12-15 12:20,64018802,1,consenso,South Africa Premier League,Chippa Utd.,Amazulu,Amazulu,2.17,46%,2,BAJA,50.0,45.0,1.03,0,2026-12-15 12:30,2026-12-15 12:30:00,0-1 (local-visita),0,1,Sí,Sí,Sí,final
+2026-12-15 12:45,64020945,1,consenso,Egypt Premier League,Wadi Degla,Ceramica Cleopatra,Ceramica Cleopatra,2.4,42%,2,BAJA,51.0,56.0,1.06,0,2026-12-15 13:00,2026-12-15 13:00:00,1-1 (local-visita),1,1,Sí,Anulada (empate),No,final
+2026-12-15 14:25,64013147,2,dinero,England National L. South,Torquay,Dover Ath.,Torquay,1.454,69%,4,MEDIA,71.0,73.0,2.44,1,2026-12-15 14:45,2026-12-15 14:45:00,2-3 (local-visita),2,3,Sí,No,No,final
 2026-12-15 14:25,64013146,2,dinero,England National L. South,Salisbury,Dorking,Salisbury,2.32,43%,2,BAJA,60.0,55.0,1.56,0,2026-12-15 14:45,2026-12-15 14:45:00,,,,,,,pendiente
-2026-12-15 14:25,64007665,1,consenso,England League One,Doncaster,Oxford Utd,Oxford Utd,2.19,46%,2,BAJA,56.0,45.0,1.31,0,2026-12-15 14:45,2026-12-15 14:45:00,,,,,,,pendiente
-2026-12-15 14:25,64018668,1,consenso,England League Two,Colchester,Port Vale,Port Vale,2.12,47%,2,BAJA,53.0,57.0,1.13,0,2026-12-15 14:45,2026-12-15 14:45:00,,,,,,,pendiente
-2026-12-15 14:40,64028281,1,dinero,Spain Copa del Rey,Antequera,Villarreal,Villarreal,1.31,76%,5,ALTA,86.0,75.0,6.03,1,2026-12-15 15:00,2026-12-15 15:00:00,,,,,,,pendiente
-2026-12-15 14:40,64006201,2,dinero,Italy Coppa Italia,Bologna,Palermo,Bologna,1.56,64%,4,MEDIA,71.0,70.0,2.5,1,2026-12-15 15:00,2026-12-15 15:00:00,,,,,,,pendiente
+2026-12-15 14:25,64007665,1,consenso,England League One,Doncaster,Oxford Utd,Oxford Utd,2.19,46%,2,BAJA,56.0,45.0,1.31,0,2026-12-15 14:45,2026-12-15 14:45:00,1-0 (local-visita),1,0,No,No,No,final
+2026-12-15 14:25,64018668,1,consenso,England League Two,Colchester,Port Vale,Port Vale,2.12,47%,2,BAJA,53.0,57.0,1.13,0,2026-12-15 14:45,2026-12-15 14:45:00,2-1 (local-visita),2,1,Sí,No,No,final
+2026-12-15 14:40,64028281,1,dinero,Spain Copa del Rey,Antequera,Villarreal,Villarreal,1.31,76%,5,ALTA,86.0,75.0,6.03,1,2026-12-15 15:00,2026-12-15 15:00:00,2-1 (local-visita),2,1,Sí,No,No,final
+2026-12-15 14:40,64006201,2,dinero,Italy Coppa Italia,Bologna,Palermo,Bologna,1.56,64%,4,MEDIA,71.0,70.0,2.5,1,2026-12-15 15:00,2026-12-15 15:00:00,2-1 (local-visita),2,1,Sí,Sí,Sí,final
