@@ -564,6 +564,18 @@ def actualizar_resultados(s):
             sc = leer_marcador(r["marcador"])
             if sc:
                 marcadores.setdefault(r["game_id"], sc)
+        try:   # diagnostico: por que no aparece el marcador
+            soup = BeautifulSoup(data["html"], "html.parser")
+            ids_html = {g.get("data-game-id") for g in soup.select("div.game[data-game-id]")}
+            pend = {x["game_id"] for x, _ in items}
+            print(f"DIAG {fecha}: partidos en HTML={len(ids_html)} | pendientes presentes="
+                  f"{len(pend & ids_html)}/{len(pend)} | con marcador={len(marcadores)}")
+            for gid in sorted(pend & ids_html)[:2]:
+                g = soup.select_one(f'div.game[data-game-id="{gid}"]')
+                clases = sorted({c for el in g.find_all(True) for c in el.get("class", [])})
+                print(f"DIAG muestra {gid} | texto: {g.get_text(' ', strip=True)[:300]} | clases: {clases[:40]}")
+        except Exception as e:
+            print("DIAG error:", e)
         for a, ko in items:
             sc = marcadores.get(a["game_id"])
             if sc:
