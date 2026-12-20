@@ -379,6 +379,26 @@ def enviar_telegram(texto, chat=None):
     return False
 
 
+def enviar_foto(ruta, caption="", chat=None):
+    chat = chat or TG_CHAT
+    if not TG_TOKEN or TG_TOKEN.startswith("PEGA_AQUI") or not chat:
+        print("Telegram sin configurar")
+        return False
+    for _ in range(3):
+        with open(ruta, "rb") as fh:
+            resp = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendPhoto",
+                                 data={"chat_id": chat, "caption": caption[:1000], "parse_mode": "HTML"},
+                                 files={"photo": fh}, timeout=90)
+        if resp.status_code == 200:
+            return True
+        if resp.status_code == 429:
+            time.sleep(resp.json().get("parameters", {}).get("retry_after", 5) + 1)
+            continue
+        print("Telegram error (foto):", resp.status_code, resp.text[:200])
+        return False
+    return False
+
+
 def hora_bogota(gdate):
     try:
         d = datetime.strptime(gdate, FMT).replace(tzinfo=NY)
@@ -689,6 +709,190 @@ def construir_reporte(lista, hoy):
     return bloques
 
 
+def _resultado(a):
+    """(texto, clave) del resultado del lado alertado: gana / empata / pierde / pend."""
+    if a["estado"] != "final":
+        return ("Sin resultado", "pend") if a["estado"] == "sin_resultado" else ("Pendiente", "pend")
+    if a["team_idx"] == "3":                                   # alerta al empate
+        return ("Ganó", "gana") if a["gana_favorito"] == "Sí" else ("Perdió", "pierde")
+    if a["gana_favorito"] == "Sí":
+        return "Ganó", "gana"
+    if a["gana_sin_empate"].startswith("Anulada"):
+        return "Empató", "empata"
+    return "Perdió", "pierde"
+
+
+def _recortar(t, n):
+    t = t or ""
+    return t if len(t) <= n else t[:n - 1] + "…"
+
+
+def resumen_dia(lista, hoy):
+    items = sorted((a for a in lista if a["kickoff_bog"][:10] == hoy.isoformat()),
+                   key=lambda a: a["kickoff_bog"])
+    c = Counter(_resultado(a)[1] for a in items)
+    fin = c["gana"] + c["empata"] + c["pierde"]
+    return items, c, fin
+
+
+def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
+    """Crea 1 o mas imagenes PNG: tarjetas + graficos + tabla de detalle. Devuelve las rutas."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, FancyBboxPatch
+
+    VERDE, AMBAR, ROJO, GRIS = "#2E9E6B", "#E0A526", "#D64545", "#8A94A6"
+    TINTA, AZUL, CLARO = "#1F2937", "#1F2A44", "#F3F5F9"
+    color = {"gana": VERDE, "empata": AMBAR, "pierde": ROJO, "pend": GRIS}
+    tinte = {"gana": "#D9EFE4", "empata": "#FAECC9", "pierde": "#F7D9D9", "pend": "#E3E7EE"}
+    plt.rcParams["font.family"] = "DejaVu Sans"
+
+    items, c, fin = resumen_dia(lista, hoy)
+    dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    titulo = f"Reporte de alertas · {dias[hoy.weekday()]} {hoy.strftime('%d/%m/%Y')}"
+
+    paginas = [items[:filas_p1]]
+    resto = items[filas_p1:]
+    paginas += [resto[i:i + filas_pn] for i in range(0, len(resto), filas_pn)]
+    rutas = []
+    ancho, alto_fila = 11.0, 0.33
+
+    for n_pag, filas_t in enumerate(paginas, 1):
+        primera = n_pag == 1
+        h_tabla = alto_fila * (max(len(filas_t), 1) + 1.6)
+        alturas = ([0.8, 1.25, 3.3] if primera else [0.45]) + [h_tabla]
+        fig = plt.figure(figsize=(ancho, sum(alturas) + 1.0), facecolor="white")
+        gs = fig.add_gridspec(len(alturas), 2, height_ratios=alturas, hspace=0.28, wspace=0.18,
+                              left=0.04, right=0.96, top=1 - 0.35 / (sum(alturas) + 1.0),
+                              bottom=0.45 / (sum(alturas) + 1.0))
+        # ---- encabezado
+        axh = fig.add_subplot(gs[0, :]); axh.axis("off")
+        axh.text(0, 0.62, titulo if primera else titulo + f"  (continuación {n_pag}/{len(paginas)})",
+                 fontsize=19, fontweight="bold", color=AZUL, va="center", transform=axh.transAxes)
+        axh.text(0, 0.12, "Alertas de dinero y consenso · lado alertado = favorito · hora de Bogotá",
+                 fontsize=10, color=GRIS, va="center", transform=axh.transAxes)
+        if primera:
+            # ---- tarjetas
+            axk = fig.add_subplot(gs[1, :]); axk.axis("off"); axk.set_xlim(0, 5); axk.set_ylim(0, 1)
+            acierto = f"{100 * c['gana'] / fin:.0f}%" if fin else "—"
+            tarjetas = [("ENVIADAS", len(items), AZUL), ("GANADAS", c["gana"], VERDE),
+                        ("EMPATADAS", c["empata"], AMBAR), ("PERDIDAS", c["pierde"], ROJO),
+                        ("PENDIENTES", c["pend"], GRIS)]
+            for i, (nombre, valor, col) in enumerate(tarjetas):
+                axk.add_patch(FancyBboxPatch((i + 0.04, 0.06), 0.92, 0.88, boxstyle="round,pad=0,rounding_size=0.06",
+                                             facecolor=CLARO, edgecolor="none"))
+                axk.add_patch(Rectangle((i + 0.04, 0.06), 0.035, 0.88, facecolor=col, edgecolor="none"))
+                axk.text(i + 0.5, 0.60, str(valor), ha="center", va="center", fontsize=28,
+                         fontweight="bold", color=col)
+                axk.text(i + 0.5, 0.22, nombre, ha="center", va="center", fontsize=9.5,
+                         fontweight="bold", color=TINTA)
+            axk.text(5, 1.04, f"Acierto del día (terminados): {acierto}  ·  {fin} de {len(items)} terminados",
+                     ha="right", va="bottom", fontsize=9.5, color=TINTA)
+            # ---- grafico de barras del dia
+            axb = fig.add_subplot(gs[2, 0])
+            cats = ["Enviadas", "Ganadas", "Empatadas", "Perdidas", "Pendientes"]
+            vals = [len(items), c["gana"], c["empata"], c["pierde"], c["pend"]]
+            cols = [AZUL, VERDE, AMBAR, ROJO, GRIS]
+            bars = axb.bar(cats, vals, color=cols, width=0.62)
+            for b, v in zip(bars, vals):
+                axb.text(b.get_x() + b.get_width() / 2, v + max(vals + [1]) * 0.02, str(v), ha="center",
+                         va="bottom", fontsize=11, fontweight="bold", color=TINTA)
+            axb.set_ylim(0, max(vals + [1]) * 1.18)
+            axb.set_title("Alertas de hoy", loc="left", fontsize=12, fontweight="bold", color=AZUL)
+            for sp in ("top", "right", "left"):
+                axb.spines[sp].set_visible(False)
+            axb.spines["bottom"].set_color("#C9CFDA")
+            axb.tick_params(axis="y", left=False, labelleft=False)
+            axb.tick_params(axis="x", labelsize=9, colors=TINTA, length=0)
+            # ---- acumulado por tipo (100% apilado)
+            axa = fig.add_subplot(gs[2, 1])
+            hist = [a for a in lista if a["estado"] == "final"]
+            grupos = [("Todas", hist), ("Dinero", [a for a in hist if a["tipo"] == "dinero"]),
+                      ("Consenso", [a for a in hist if a["tipo"] == "consenso"])]
+            grupos = [(n, g) for n, g in grupos if g]
+            for i, (nombre, g) in enumerate(grupos):
+                cc = Counter(_resultado(a)[1] for a in g)
+                izq = 0
+                for clave in ("gana", "empata", "pierde"):
+                    pct = 100 * cc[clave] / len(g)
+                    axa.barh(i, pct, left=izq, color=color[clave], height=0.55)
+                    if pct >= 7:
+                        axa.text(izq + pct / 2, i, f"{pct:.0f}%", ha="center", va="center", color="white",
+                                 fontsize=10, fontweight="bold")
+                    izq += pct
+            axa.set_yticks(range(len(grupos)))
+            axa.set_yticklabels([f"{n} ({len(g)})" for n, g in grupos], fontsize=10, color=TINTA)
+            axa.invert_yaxis(); axa.set_xlim(0, 100)
+            axa.set_title("Acumulado histórico", loc="left", fontsize=12, fontweight="bold", color=AZUL)
+            from matplotlib.patches import Patch
+            axa.legend(handles=[Patch(color=VERDE, label="Ganó"), Patch(color=AMBAR, label="Empató"),
+                                Patch(color=ROJO, label="Perdió")], loc="upper center",
+                       bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=False, fontsize=9)
+            for sp in ("top", "right", "bottom"):
+                axa.spines[sp].set_visible(False)
+            axa.spines["left"].set_color("#C9CFDA")
+            axa.tick_params(axis="x", bottom=False, labelbottom=False)
+            axa.tick_params(axis="y", length=0)
+            if not grupos:
+                axa.text(0.5, 0.5, "Aún sin partidos terminados", ha="center", transform=axa.transAxes)
+        # ---- tabla de detalle
+        axt = fig.add_subplot(gs[-1, :]); axt.axis("off")
+        cols_t = [("Hora", 0.000, 0.055), ("Partido (local vs visita)", 0.055, 0.285),
+                  ("Lado alertado", 0.340, 0.245), ("Cuota", 0.585, 0.065), ("Señal", 0.650, 0.105),
+                  ("Marcador", 0.755, 0.085), ("Resultado", 0.840, 0.160)]
+        n = max(len(filas_t), 1)
+        axt.set_xlim(0, 1); axt.set_ylim(n + 1.6, 0)
+        axt.add_patch(Rectangle((0, 0), 1, 1, facecolor=AZUL, edgecolor="none"))
+        for nom, x, w in cols_t:
+            axt.text(x + 0.008, 0.5, nom, color="white", fontsize=9, fontweight="bold", va="center")
+        for i, a in enumerate(filas_t):
+            y = i + 1
+            if i % 2 == 0:
+                axt.add_patch(Rectangle((0, y), 1, 1, facecolor=CLARO, edgecolor="none"))
+            txt_res, clave = _resultado(a)
+            lado = "Empate" if a["team_idx"] == "3" else \
+                f"{a['lado']} ({'local' if a['team_idx'] == '2' else 'visita'})"
+            marc = a["marcador"].split()[0] if a["estado"] == "final" and a["marcador"] else "—"
+            try:
+                cuota = f"{float(a['cuota']):g}"
+            except (TypeError, ValueError):
+                cuota = "—"
+            vals_t = [a["kickoff_bog"][11:], _recortar(f"{a['local']} vs {a['visita']}", 40),
+                      _recortar(lado, 33), cuota, f"{a['senal_nivel'].capitalize()} {a['senal_pts']}/6", marc]
+            for (nom, x, w), v in zip(cols_t, vals_t):
+                axt.text(x + 0.008, y + 0.5, v, fontsize=8.6, color=TINTA, va="center")
+            axt.add_patch(Rectangle((0.840, y + 0.12), 0.152, 0.76, facecolor=tinte[clave], edgecolor="none"))
+            axt.text(0.916, y + 0.5, txt_res, fontsize=8.8, fontweight="bold", color=color[clave],
+                     va="center", ha="center")
+        if not filas_t:
+            axt.text(0.5, 1.6, "Sin alertas enviadas hoy", ha="center", va="center", fontsize=11, color=GRIS)
+        if n_pag == len(paginas):
+            axt.text(0, n + 1.35, "Ganó = el lado alertado ganó · Empató = empate (en apuesta sin empate se anula) · "
+                                 "Perdió = ganó el rival · Pendiente = partido sin terminar o sin marcador",
+                     fontsize=7.8, color=GRIS, va="center")
+        ruta = os.path.join(carpeta, f"reporte_{hoy.isoformat()}_{n_pag}.png")
+        fig.savefig(ruta, dpi=140, facecolor="white")
+        plt.close(fig)
+        rutas.append(ruta)
+    return rutas
+
+
+def enviar_reporte_png(rutas, lista, hoy):
+    items, c, fin = resumen_dia(lista, hoy)
+    acierto = f"{100 * c['gana'] / fin:.0f}%" if fin else "—"
+    caption = (f"📈 <b>Reporte de alertas · {hoy.strftime('%d/%m')}</b>\n"
+               f"Enviadas: <b>{len(items)}</b> · ✅ Ganadas: <b>{c['gana']}</b> · ➖ Empatadas: <b>{c['empata']}</b> · "
+               f"❌ Perdidas: <b>{c['pierde']}</b> · ⏳ Pendientes: <b>{c['pend']}</b>\n"
+               f"Acierto del día: <b>{acierto}</b>")
+    ok = enviar_foto(rutas[0], caption)
+    for r in rutas[1:]:
+        time.sleep(1)
+        if not enviar_foto(r, "Detalle (continuación)"):
+            print("no se pudo enviar la pagina:", r)
+    return ok
+
+
 def reporte_diario(forzar=False):
     if not REPORTE_ACTIVO and not forzar:
         return
@@ -707,7 +911,13 @@ def reporte_diario(forzar=False):
         actualizar_resultados(sesion())
     except Exception as e:
         print("error actualizando resultados:", e)
-    ok, n = enviar_en_partes(construir_reporte(leer_alertas(), ahora.date()))
+    lista = leer_alertas()
+    try:
+        rutas = generar_reporte_png(lista, ahora.date(), ESTADO_DIR)
+        ok, n = enviar_reporte_png(rutas, lista, ahora.date()), len(rutas)
+    except Exception as e:
+        print("no se pudo generar el grafico, se envia el reporte en texto:", e)
+        ok, n = enviar_en_partes(construir_reporte(lista, ahora.date()))
     if ok and not forzar:
         json.dump({"fecha": hoy}, open(REPORTE_ESTADO, "w"))
     print(f"Reporte: {'enviado' if ok else 'FALLO el envio'} en {n} mensaje(s)")
