@@ -95,6 +95,8 @@ TG_CHAT = os.getenv("TG_CHAT") or "-1003887899315"
 # Grupo extra: recibe SOLO las alertas de dinero (ALL Cash >= ALERTA_CASH_PCT), ademas del chat principal.
 # Vacio ("") = desactivado. El bot debe estar en el grupo.
 TG_CHAT_DINERO = os.getenv("TG_CHAT_DINERO", "-5531143862")
+DINERO_SOLO_GRUPO = True        # True = las alertas de dinero van SOLO al grupo; False = grupo y chat principal
+ALERTA_CONSENSO_ACTIVA = False  # False = no se envian ni se guardan alertas que solo cumplen el consenso
 
 CAMPOS = ["captura_utc", "game_id", "gdate_edt", "min_para", "liga", "team_idx",
           "team1", "team2", "equipo_fila", "odd1_attr", "odd2_attr", "ml_open", "ml_cur",
@@ -508,7 +510,7 @@ def alertar(rows):
         if r["team_idx"] not in ("1", "2", "3") or r["prepartido"] != 1 or r["min_para"] == "":
             continue
         m, pct = r["min_para"], r["cash_all_pct"]
-        por_consenso = (r["consenso"] == 1 and 0 < m <= VENTANA_MIN
+        por_consenso = (ALERTA_CONSENSO_ACTIVA and r["consenso"] == 1 and 0 < m <= VENTANA_MIN
                         and (r["team_idx"] != "3" or ALERTAR_EMPATE)
                         and (a_float(r["ml_cur"]) or 0) >= CUOTA_MIN
                         and r["puntaje"] >= MIN_SCORE)
@@ -524,10 +526,12 @@ def alertar(rows):
     for r in orden[:MAX_ALERTAS]:
         emp = por_juego[r["game_id"]].get("3", {}).get("cash_all_pct", "")
         texto = mensaje(r, emp)
-        if enviar_telegram(texto):
+        pct = r["cash_all_pct"]
+        es_dinero = bool(TG_CHAT_DINERO) and pct != "" and pct >= ALERTA_CASH_PCT
+        solo_grupo = es_dinero and DINERO_SOLO_GRUPO
+        if enviar_telegram(texto, TG_CHAT_DINERO if solo_grupo else None):
             vistas[f'{r["game_id"]}-msg'] = 1
-            pct = r["cash_all_pct"]
-            if TG_CHAT_DINERO and pct != "" and pct >= ALERTA_CASH_PCT:
+            if es_dinero and not solo_grupo:
                 if not enviar_telegram(texto, TG_CHAT_DINERO):
                     print("no se pudo enviar al grupo de dinero:", r["team1"], "vs", r["team2"])
             try:
