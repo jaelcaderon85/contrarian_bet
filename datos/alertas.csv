@@ -213,8 +213,8 @@
 2026-12-20 08:25,64021237,2,consenso,Netherlands Eredivisie,Cambuur,Groningen,Cambuur,2.644,38%,2,BAJA,50.0,47.0,1.01,0,2026-12-20 08:30,2026-12-20 08:30:00,1-2 (local-visita),1,2,Sí,No,No,final
 2026-12-20 08:40,64019216,2,dinero,England Premier League,Brighton,Ipswich,Brighton,1.319,76%,6,ALTA,85.0,78.0,6.24,0,2026-12-20 09:00,2026-12-20 09:00:00,4-0 (local-visita),4,0,Sí,Sí,Sí,final
 2026-12-20 08:40,64019564,2,dinero,Portugal Segunda Liga,Leixoes,SC Farense,Leixoes,1.89,53%,4,MEDIA,60.0,68.0,1.51,0,2026-12-20 09:00,2026-12-20 09:00:00,1-0 (local-visita),1,0,Sí,Sí,Sí,final
-2026-12-20 09:10,64021088,2,dinero,Scotland Premiership,Rangers,Hearts,Rangers,1.55,65%,5,ALTA,71.0,70.0,2.57,0,2026-12-20 09:30,2026-12-20 09:30:00,,,,,,,pendiente
-2026-12-20 09:10,64013695,2,consenso,Germany Bundesliga,Freiburg,VfB Stuttgart,Freiburg,2.082,48%,2,BAJA,45.0,65.0,1.46,1,2026-12-20 09:30,2026-12-20 09:30:00,,,,,,,pendiente
+2026-12-20 09:10,64021088,2,dinero,Scotland Premiership,Rangers,Hearts,Rangers,1.55,65%,5,ALTA,71.0,70.0,2.57,0,2026-12-20 09:30,2026-12-20 09:30:00,4-1 (local-visita),4,1,Sí,Sí,Sí,final
+2026-12-20 09:10,64013695,2,consenso,Germany Bundesliga,Freiburg,VfB Stuttgart,Freiburg,2.082,48%,2,BAJA,45.0,65.0,1.46,1,2026-12-20 09:30,2026-12-20 09:30:00,2-1 (local-visita),2,1,Sí,Sí,Sí,final
 2026-12-20 10:10,64012734,2,dinero,Greece Super League,Panathinaikos,Iraklis,Panathinaikos,1.119,89%,5,ALTA,86.0,63.0,6.3,1,2026-12-20 10:30,2026-12-20 10:30:00,,,,,,,pendiente
 2026-12-20 10:10,64020775,1,dinero,Switzerland Super League,Thun,Sion,Sion,1.83,55%,4,MEDIA,70.0,65.0,2.35,1,2026-12-20 10:30,2026-12-20 10:30:00,,,,,,,pendiente
 2026-12-20 10:10,64021338,2,dinero,Germany 3. Liga,Verl,TSV Havelse,Verl,1.47,68%,4,MEDIA,69.0,56.0,2.26,0,2026-12-20 10:30,2026-12-20 10:30:00,,,,,,,pendiente
@@ -230,3 +230,4 @@
 2026-12-20 11:40,64014146,2,consenso,Spain Primera RFEF - Group 2,CE Europa,Gimnastic,CE Europa,1.92,52%,2,BAJA,57.0,67.0,1.35,1,2026-12-20 12:00,2026-12-20 12:00:00,,,,,,,pendiente
 2026-12-20 12:10,64019118,2,dinero,Spain Segunda Division,Andorra,Cadiz CF,Andorra,Odds from APIare not available yet,sin dato,3,MEDIA,73.0,,2.73,0,2026-12-20 12:30,2026-12-20 12:30:00,,,,,,,pendiente
 2026-12-20 12:10,64019123,2,dinero,Spain Segunda Division,Gijon,Leganes,Gijon,1.858,54%,4,MEDIA,69.0,48.0,2.23,0,2026-12-20 12:30,2026-12-20 12:30:00,,,,,,,pendiente
+2026-12-20 12:20,64015301,2,dinero,Belgium Jupiler League,Royale Union SG,Club Brugge,Royale Union SG,2.27,44%,1,BAJA,63.0,59.0,1.76,1,2026-12-20 12:30,2026-12-20 12:30:00,,,,,,,pendiente
