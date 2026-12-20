@@ -205,12 +205,12 @@
 2026-12-20 07:40,64020777,1,dinero,Switzerland Super League,Vaduz,Lugano,Lugano,1.91,52%,2,BAJA,66.0,46.0,2.05,1,2026-12-20 08:00,2026-12-20 08:00:00,2-2 (local-visita),2,2,Sí,Anulada (empate),No,final
 2026-12-20 07:40,64022582,1,consenso,England League Two,Colchester,Fleetwood Town,Fleetwood Town,2.26,44%,2,BAJA,56.0,45.0,1.27,0,2026-12-20 08:00,2026-12-20 08:00:00,0-1 (local-visita),0,1,Sí,Sí,Sí,final
 2026-12-20 07:55,64021817,2,dinero,Azerbaijan Premier League,Neftci Baku,Gabala,Neftci Baku,1.27,79%,5,ALTA,80.0,62.0,4.08,1,2026-12-20 08:15,2026-12-20 08:15:00,0-0 (local-visita),0,0,No,Anulada (empate),No,final
-2026-12-20 08:10,64014607,2,dinero,Italy Lega Pro - Group A,Brescia,Lumezzane,Brescia,1.41,71%,4,MEDIA,73.0,75.0,2.7,1,2026-12-20 08:30,2026-12-20 08:30:00,,,,,,,pendiente
-2026-12-20 08:10,64021238,2,dinero,Netherlands Eredivisie,Feyenoord,Twente,Feyenoord,2.055,49%,3,MEDIA,63.0,65.0,1.7,1,2026-12-20 08:30,2026-12-20 08:30:00,,,,,,,pendiente
-2026-12-20 08:10,64022729,2,consenso,Italy Lega Pro - Group B,Perugia,Atalanta U23,Perugia,2.04,49%,3,MEDIA,55.0,64.0,1.21,0,2026-12-20 08:30,2026-12-20 08:30:00,,,,,,,pendiente
+2026-12-20 08:10,64014607,2,dinero,Italy Lega Pro - Group A,Brescia,Lumezzane,Brescia,1.41,71%,4,MEDIA,73.0,75.0,2.7,1,2026-12-20 08:30,2026-12-20 08:30:00,2-1 (local-visita),2,1,Sí,Sí,Sí,final
+2026-12-20 08:10,64021238,2,dinero,Netherlands Eredivisie,Feyenoord,Twente,Feyenoord,2.055,49%,3,MEDIA,63.0,65.0,1.7,1,2026-12-20 08:30,2026-12-20 08:30:00,1-4 (local-visita),1,4,Sí,No,No,final
+2026-12-20 08:10,64022729,2,consenso,Italy Lega Pro - Group B,Perugia,Atalanta U23,Perugia,2.04,49%,3,MEDIA,55.0,64.0,1.21,0,2026-12-20 08:30,2026-12-20 08:30:00,0-1 (local-visita),0,1,No,No,No,final
 2026-12-20 08:25,64028046,2,dinero,France Coupe de France,Paris FC,Sochaux,Paris FC,1.163,86%,4,MEDIA,86.0,79.0,6.12,1,2026-12-20 08:45,2026-12-20 08:45:00,,,,,,,pendiente
 2026-12-20 08:25,64028043,2,dinero,France Coupe de France,Lyon,Nancy,Lyon,1.33,75%,4,MEDIA,78.0,72.0,3.68,1,2026-12-20 08:45,2026-12-20 08:45:00,,,,,,,pendiente
-2026-12-20 08:25,64021237,2,consenso,Netherlands Eredivisie,Cambuur,Groningen,Cambuur,2.644,38%,2,BAJA,50.0,47.0,1.01,0,2026-12-20 08:30,2026-12-20 08:30:00,,,,,,,pendiente
+2026-12-20 08:25,64021237,2,consenso,Netherlands Eredivisie,Cambuur,Groningen,Cambuur,2.644,38%,2,BAJA,50.0,47.0,1.01,0,2026-12-20 08:30,2026-12-20 08:30:00,1-2 (local-visita),1,2,Sí,No,No,final
 2026-12-20 08:40,64019216,2,dinero,England Premier League,Brighton,Ipswich,Brighton,1.319,76%,6,ALTA,85.0,78.0,6.24,0,2026-12-20 09:00,2026-12-20 09:00:00,,,,,,,pendiente
 2026-12-20 08:40,64019564,2,dinero,Portugal Segunda Liga,Leixoes,SC Farense,Leixoes,1.89,53%,4,MEDIA,60.0,68.0,1.51,0,2026-12-20 09:00,2026-12-20 09:00:00,,,,,,,pendiente
 2026-12-20 09:10,64021088,2,dinero,Scotland Premiership,Rangers,Hearts,Rangers,1.55,65%,5,ALTA,71.0,70.0,2.57,0,2026-12-20 09:30,2026-12-20 09:30:00,,,,,,,pendiente
@@ -225,3 +225,4 @@
 2026-12-20 10:55,64023613,2,dinero,Italy Serie B,Palermo,Entella,Palermo,1.34,75%,5,ALTA,78.0,74.0,3.6,1,2026-12-20 11:15,2026-12-20 11:15:00,,,,,,,pendiente
 2026-12-20 11:10,64013699,1,dinero,Germany Bundesliga,Union Berlin,Hoffenheim,Hoffenheim,1.751,57%,2,BAJA,62.0,45.0,1.65,1,2026-12-20 11:30,2026-12-20 11:30:00,,,,,,,pendiente
 2026-12-20 11:10,64015805,1,consenso,Hungary OTP Bank Liga,Puskas Academy,Zalaegerszegi,Zalaegerszegi,3.02,33%,1,BAJA,51.0,26.0,1.05,1,2026-12-20 11:30,2026-12-20 11:30:00,,,,,,,pendiente
+2026-12-20 11:20,64014610,2,consenso,Italy Lega Pro - Group A,Lecco,Renate,Lecco,2.1,48%,2,BAJA,52.0,61.0,1.07,1,2026-12-20 11:30,2026-12-20 11:30:00,,,,,,,pendiente
