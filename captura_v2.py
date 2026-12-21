@@ -774,7 +774,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
         axh = fig.add_subplot(gs[0, :]); axh.axis("off")
         axh.text(0, 0.62, titulo if primera else titulo + f"  (continuación {n_pag}/{len(paginas)})",
                  fontsize=19, fontweight="bold", color=AZUL, va="center", transform=axh.transAxes)
-        axh.text(0, 0.12, "Alertas de dinero y consenso · lado alertado = favorito · hora de Bogotá",
+        axh.text(0, 0.12, "Alertas de dinero (ALL Cash 60% o más) · lado alertado = favorito · hora de Bogotá",
                  fontsize=10, color=GRIS, va="center", transform=axh.transAxes)
         if primera:
             # ---- tarjetas
@@ -812,8 +812,8 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
             # ---- acumulado por tipo (100% apilado)
             axa = fig.add_subplot(gs[2, 1])
             hist = [a for a in lista if a["estado"] == "final"]
-            grupos = [("Todas", hist), ("Dinero", [a for a in hist if a["tipo"] == "dinero"]),
-                      ("Consenso", [a for a in hist if a["tipo"] == "consenso"])]
+            grupos = [("Todas", hist), ("Local", [a for a in hist if a["team_idx"] == "2"]),
+                      ("Visita", [a for a in hist if a["team_idx"] == "1"])]
             grupos = [(n, g) for n, g in grupos if g]
             for i, (nombre, g) in enumerate(grupos):
                 cc = Counter(_resultado(a)[1] for a in g)
@@ -828,7 +828,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
             axa.set_yticks(range(len(grupos)))
             axa.set_yticklabels([f"{n} ({len(g)})" for n, g in grupos], fontsize=10, color=TINTA)
             axa.invert_yaxis(); axa.set_xlim(0, 100)
-            axa.set_title("Acumulado histórico", loc="left", fontsize=12, fontweight="bold", color=AZUL)
+            axa.set_title("Acumulado histórico (alertas de dinero)", loc="left", fontsize=12, fontweight="bold", color=AZUL)
             from matplotlib.patches import Patch
             axa.legend(handles=[Patch(color=VERDE, label="Ganó"), Patch(color=AMBAR, label="Empató"),
                                 Patch(color=ROJO, label="Perdió")], loc="upper center",
@@ -915,7 +915,7 @@ def reporte_diario(forzar=False):
         actualizar_resultados(sesion())
     except Exception as e:
         print("error actualizando resultados:", e)
-    lista = leer_alertas()
+    lista = [a for a in leer_alertas() if a["tipo"] == "dinero"]   # el reporte ya no incluye consenso
     try:
         rutas = generar_reporte_png(lista, ahora.date(), ESTADO_DIR)
         ok, n = enviar_reporte_png(rutas, lista, ahora.date()), len(rutas)
