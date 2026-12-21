@@ -70,7 +70,7 @@ REPORTE_ESTADO = os.path.join(ESTADO_DIR, "reporte_enviado.json")
 REPORTE_VENTANA_MIN = int(os.getenv("REPORTE_VENTANA_MIN", "0"))   # 0 = sin limite; en Actions: 12
 CSV_COLS = ["fecha_alerta", "game_id", "team_idx", "tipo", "liga", "local", "visita", "lado",
             "cuota", "prob_cuota", "senal_pts", "senal_nivel", "cash_pct", "publico_pct",
-            "cash_ratio", "vegas_trap", "kickoff_bog", "gdate_edt", "marcador",
+            "cash_ratio", "dinero_monto", "fuerte", "vegas_trap", "kickoff_bog", "gdate_edt", "marcador",
             "goles_local", "goles_visita", "lado_marca_gol", "gana_sin_empate",
             "gana_favorito", "estado"]
 
@@ -96,6 +96,9 @@ TG_CHAT = os.getenv("TG_CHAT") or "-1003887899315"
 # Vacio ("") = desactivado. El bot debe estar en el grupo.
 TG_CHAT_DINERO = os.getenv("TG_CHAT_DINERO", "-5531143862")
 DINERO_SOLO_GRUPO = True        # True = las alertas de dinero van SOLO al grupo; False = grupo y chat principal
+# Alerta FUERTE: el lado alertado es el LOCAL, con Cash Ratio > FUERTE_RATIO_MIN y dinero > FUERTE_DINERO_MIN
+FUERTE_RATIO_MIN = 2
+FUERTE_DINERO_MIN = 10000
 ALERTA_CONSENSO_ACTIVA = False  # False = no se envian ni se guardan alertas que solo cumplen el consenso
 
 CAMPOS = ["captura_utc", "game_id", "gdate_edt", "min_para", "liga", "team_idx",
@@ -441,6 +444,13 @@ def prob_cuota(cuota):
     return f"{100 / c:.0f}%" if c and c > 1 else "sin dato"
 
 
+def es_fuerte(r):
+    """Local alertado con Cash Ratio > 2 y dinero > 10.000 (sin importar la cuota)."""
+    ratio, monto = a_float(r["cash_ratio"]), a_float(r["cash_all_amt"])
+    return (r["team_idx"] == "2" and ratio is not None and ratio > FUERTE_RATIO_MIN
+            and monto is not None and monto > FUERTE_DINERO_MIN)
+
+
 def mensaje(r, emp):
     """Formato unico de alerta. En Zcode team1 es el VISITANTE y team2 el LOCAL."""
     es_dinero = r["cash_all_pct"] != "" and r["cash_all_pct"] >= ALERTA_CASH_PCT
@@ -489,6 +499,9 @@ def mensaje(r, emp):
     lineas.append(f"🪤 <b>Vegas Trap:</b> {'🟠 sí' if r['vegas_trap'] else '🟢 no'}")
     if r["consenso"] == 1:
         lineas.append(f"✅ <b>Consenso:</b> sí · puntaje {r['puntaje']}/100")
+    if es_fuerte(r):
+        lineas.insert(1, "🔥 <b>ALERTA FUERTE</b> · local con Cash Ratio mayor a "
+                         f"{FUERTE_RATIO_MIN} y dinero mayor a {FUERTE_DINERO_MIN:,}".replace(",", "."))
     return "\n".join(lineas)
 
 
@@ -579,6 +592,7 @@ def guardar_alerta(r):
         "cuota": r["ml_cur"], "prob_cuota": prob_cuota(r["ml_cur"]),
         "senal_pts": p, "senal_nivel": nivel_senal(p),
         "cash_pct": pct, "publico_pct": r["tickets_all"], "cash_ratio": r["cash_ratio"],
+        "dinero_monto": r["cash_all_amt"], "fuerte": 1 if es_fuerte(r) else 0,
         "vegas_trap": r["vegas_trap"], "kickoff_bog": ko.strftime("%Y-%m-%d %H:%M"),
         "gdate_edt": r["gdate_edt"], "estado": "pendiente"})
     escribir_alertas(lista)
@@ -764,7 +778,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
 
     for n_pag, filas_t in enumerate(paginas, 1):
         primera = n_pag == 1
-        h_tabla = alto_fila * (max(len(filas_t), 1) + 1.6)
+        h_tabla = alto_fila * (max(len(filas_t), 1) + 2.1)
         alturas = ([0.8, 1.25, 3.3] if primera else [0.45]) + [h_tabla]
         fig = plt.figure(figsize=(ancho, sum(alturas) + 1.0), facecolor="white")
         gs = fig.add_gridspec(len(alturas), 2, height_ratios=alturas, hspace=0.28, wspace=0.18,
@@ -791,7 +805,10 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
                          fontweight="bold", color=col)
                 axk.text(i + 0.5, 0.22, nombre, ha="center", va="center", fontsize=9.5,
                          fontweight="bold", color=TINTA)
-            axk.text(5, 1.04, f"Acierto del día (terminados): {acierto}  ·  {fin} de {len(items)} terminados",
+            fuertes = [a for a in items if a.get("fuerte") == "1"]
+            f_gan = sum(_resultado(a)[1] == "gana" for a in fuertes)
+            txt_f = f"  ·  ★ Fuertes: {len(fuertes)} ({f_gan} ganadas)" if fuertes else ""
+            axk.text(5, 1.04, f"Acierto del día (terminados): {acierto}  ·  {fin} de {len(items)} terminados{txt_f}",
                      ha="right", va="bottom", fontsize=9.5, color=TINTA)
             # ---- grafico de barras del dia
             axb = fig.add_subplot(gs[2, 0])
@@ -813,7 +830,8 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
             axa = fig.add_subplot(gs[2, 1])
             hist = [a for a in lista if a["estado"] == "final"]
             grupos = [("Todas", hist), ("Local", [a for a in hist if a["team_idx"] == "2"]),
-                      ("Visita", [a for a in hist if a["team_idx"] == "1"])]
+                      ("Visita", [a for a in hist if a["team_idx"] == "1"]),
+                      ("★ Fuertes", [a for a in hist if a.get("fuerte") == "1"])]
             grupos = [(n, g) for n, g in grupos if g]
             for i, (nombre, g) in enumerate(grupos):
                 cc = Counter(_resultado(a)[1] for a in g)
@@ -846,7 +864,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
                   ("Lado alertado", 0.340, 0.245), ("Cuota", 0.585, 0.065), ("Señal", 0.650, 0.105),
                   ("Marcador", 0.755, 0.085), ("Resultado", 0.840, 0.160)]
         n = max(len(filas_t), 1)
-        axt.set_xlim(0, 1); axt.set_ylim(n + 1.6, 0)
+        axt.set_xlim(0, 1); axt.set_ylim(n + 2.1, 0)
         axt.add_patch(Rectangle((0, 0), 1, 1, facecolor=AZUL, edgecolor="none"))
         for nom, x, w in cols_t:
             axt.text(x + 0.008, 0.5, nom, color="white", fontsize=9, fontweight="bold", va="center")
@@ -862,7 +880,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
                 cuota = f"{float(a['cuota']):g}"
             except (TypeError, ValueError):
                 cuota = "—"
-            vals_t = [a["kickoff_bog"][11:], _recortar(f"{a['local']} vs {a['visita']}", 40),
+            vals_t = [a["kickoff_bog"][11:], _recortar(("★ " if a.get("fuerte") == "1" else "") + f"{a['local']} vs {a['visita']}", 40),
                       _recortar(lado, 33), cuota, f"{a['senal_nivel'].capitalize()} {a['senal_pts']}/6", marc]
             for (nom, x, w), v in zip(cols_t, vals_t):
                 axt.text(x + 0.008, y + 0.5, v, fontsize=8.6, color=TINTA, va="center")
@@ -872,8 +890,10 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
         if not filas_t:
             axt.text(0.5, 1.6, "Sin alertas enviadas hoy", ha="center", va="center", fontsize=11, color=GRIS)
         if n_pag == len(paginas):
-            axt.text(0, n + 1.35, "Ganó = el lado alertado ganó · Empató = empate (en apuesta sin empate se anula) · "
-                                 "Perdió = ganó el rival · Pendiente = partido sin terminar o sin marcador",
+            axt.text(0, n + 1.2, "★ = alerta fuerte (local, Cash Ratio > 2, dinero > 10.000)  ·  Ganó = el lado alertado ganó  ·  "
+                                 "Empató = empate (en apuesta sin empate se anula)",
+                     fontsize=7.8, color=GRIS, va="center")
+            axt.text(0, n + 1.75, "Perdió = ganó el rival  ·  Pendiente = partido sin terminar o sin marcador",
                      fontsize=7.8, color=GRIS, va="center")
         ruta = os.path.join(carpeta, f"reporte_{hoy.isoformat()}_{n_pag}.png")
         fig.savefig(ruta, dpi=140, facecolor="white")
