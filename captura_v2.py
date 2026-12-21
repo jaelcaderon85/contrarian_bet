@@ -454,7 +454,7 @@ def es_fuerte(r):
 def mensaje(r, emp):
     """Formato unico de alerta. En Zcode team1 es el VISITANTE y team2 el LOCAL."""
     es_dinero = r["cash_all_pct"] != "" and r["cash_all_pct"] >= ALERTA_CASH_PCT
-    titulo = "💰 <b>ALERTA DE DINERO" if es_dinero else "⚽ <b>ALERTA DE CONSENSO"
+    titulo = "💰 <b>ALERTA MOVIMIENTO DE DINERO"
     local = _html.escape(r["team2"] or "")
     visita = _html.escape(r["team1"] or "")
     if r["team_idx"] == "3":
@@ -500,8 +500,7 @@ def mensaje(r, emp):
     if r["consenso"] == 1:
         lineas.append(f"✅ <b>Consenso:</b> sí · puntaje {r['puntaje']}/100")
     if es_fuerte(r):
-        lineas.insert(1, "🔥 <b>ALERTA FUERTE</b> · local con Cash Ratio mayor a "
-                         f"{FUERTE_RATIO_MIN} y dinero mayor a {FUERTE_DINERO_MIN:,}".replace(",", "."))
+        lineas.insert(1, "🔥 <b>ALERTA FUERTE</b>")
     return "\n".join(lineas)
 
 
