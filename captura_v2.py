@@ -715,7 +715,7 @@ def construir_reporte(lista, hoy):
     def del_dia(d):
         return sorted((a for a in lista if a["kickoff_bog"][:10] == d.isoformat()),
                       key=lambda a: a["kickoff_bog"])
-    bloques = [f"📈 <b>Reporte de alertas · {hoy.strftime('%d/%m')}</b> (20:00 Bogotá)"]
+    bloques = [f"📈 <b>Informe Movimiento de Dinero · {hoy.strftime('%d/%m')}</b> (20:00 Bogotá)"]
     for titulo, d in (("Hoy", hoy), ("Ayer", ayer)):
         items = del_dia(d)
         bloques.append(f"<b>{titulo} ({len(items)})</b>")
@@ -767,7 +767,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
 
     items, c, fin = resumen_dia(lista, hoy)
     dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-    titulo = f"Reporte de alertas · {dias[hoy.weekday()]} {hoy.strftime('%d/%m/%Y')}"
+    titulo = f"Informe Movimiento de Dinero · {dias[hoy.weekday()]} {hoy.strftime('%d/%m/%Y')}"
 
     paginas = [items[:filas_p1]]
     resto = items[filas_p1:]
@@ -904,7 +904,7 @@ def generar_reporte_png(lista, hoy, carpeta, filas_p1=16, filas_pn=32):
 def enviar_reporte_png(rutas, lista, hoy):
     items, c, fin = resumen_dia(lista, hoy)
     acierto = f"{100 * c['gana'] / fin:.0f}%" if fin else "—"
-    caption = (f"📈 <b>Reporte de alertas · {hoy.strftime('%d/%m')}</b>\n"
+    caption = (f"📈 <b>Informe Movimiento de Dinero · {hoy.strftime('%d/%m')}</b>\n"
                f"Enviadas: <b>{len(items)}</b> · ✅ Ganadas: <b>{c['gana']}</b> · ➖ Empatadas: <b>{c['empata']}</b> · "
                f"❌ Perdidas: <b>{c['pierde']}</b> · ⏳ Pendientes: <b>{c['pend']}</b>\n"
                f"Acierto del día: <b>{acierto}</b>")
